@@ -11,3 +11,6 @@ __pycache__/
 brag-output/
 brag-output-*/
 demo-media/
+
+# LinkedIn post kit (carousel, copy)
+linkedin-post/

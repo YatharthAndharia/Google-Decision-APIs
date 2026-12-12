@@ -41,6 +41,11 @@ MAX_TEXT_CHARS = int(setting("MAX_TEXT_CHARS", 10_000))
 MAX_QUESTIONS = int(setting("MAX_QUESTIONS", 10))
 API_VERSION = "v1beta"
 
+# ---- Author and companion guide ----
+AUTHOR_NAME = "Yatharth Andharia"
+LINKEDIN_URL = "https://www.linkedin.com/in/yatharth-andharia-b73506214/"
+GUIDE_URL = "https://yatharthandharia.github.io/Google-Decision-APIs/"
+
 st.set_page_config(
     page_title="Gemini Decisions Playground",
     page_icon="⚡",
@@ -214,6 +219,23 @@ st.html(
 .dp-chip code { background: transparent; color: #fff; font-size: .78rem; padding: 0; }
 .dp-dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,.3); }
 
+.dp-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 20px; padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,.18); position: relative; z-index: 1; }
+.dp-by { font-size: .88rem; color: rgba(255,255,255,.86); margin-right: 4px; }
+.dp-by b { color: #fff; font-weight: 600; }
+.dp-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 10px;
+  font-size: .85rem; font-weight: 600; text-decoration: none !important; line-height: 1.2;
+  background: #fff; color: #312E81 !important; border: 1px solid #fff; transition: transform .15s, background .15s;
+}
+.dp-btn:hover { transform: translateY(-1px); }
+/* Icons are CSS backgrounds because st.html strips inline SVG (and never write a tag inside this style block: the sanitizer drops it). */
+.dp-ico { width: 15px; height: 15px; flex: none; background: center / contain no-repeat; }
+.dp-ico-li { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'/%3E%3C/svg%3E"); }
+.dp-ico-book { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23312E81' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z'/%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5'/%3E%3C/svg%3E"); }
+.dp-btn-li { background: #0A66C2; border-color: rgba(255,255,255,.35); color: #fff !important; }
+.dp-btn-li:hover { background: #004182; }
+
 /* ---------- Steps ---------- */
 .dp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 6px; }
 .dp-step {
@@ -317,6 +339,14 @@ div[data-testid="stColumn"]:has(.st-key-run_panel) { position: sticky; top: 3.75
   border: 1px solid rgba(128,128,128,.2); background: rgba(128,128,128,.04); }
 .dp-side-type b { font-size: .88rem; }
 .dp-side-type div { font-size: .8rem; opacity: .72; margin-top: 2px; }
+.dp-author { padding: 14px; border-radius: 12px; border: 1px solid rgba(128,128,128,.22); background: rgba(128,128,128,.05); }
+.dp-author-top { display: flex; align-items: center; gap: 10px; }
+.dp-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; font-weight: 800; font-size: .78rem; }
+.dp-author-top b { display: block; font-size: .9rem; line-height: 1.25; }
+.dp-author-top span { font-size: .76rem; opacity: .7; }
+.dp-author p { margin: 10px 0 12px; font-size: .8rem; line-height: 1.45; opacity: .8; }
+.dp-author .dp-btn { width: 100%; justify-content: center; }
 </style>
 """
 )
@@ -733,6 +763,12 @@ with st.sidebar:
         on_click=open_guides,
         width="stretch",
     )
+    st.link_button(
+        "Read the full guide",
+        GUIDE_URL,
+        icon=":material/menu_book:",
+        width="stretch",
+    )
 
     st.divider()
     st.markdown("##### Decision types")
@@ -755,6 +791,20 @@ with st.sidebar:
     st.caption(
         f"Public demo limits: {MAX_UPLOAD_MB} MB of media per request, "
         f"{MAX_RUNS_PER_SESSION} runs per session."
+    )
+
+    st.divider()
+    st.html(
+        f"""
+<div class="dp-author">
+  <div class="dp-author-top">
+    <span class="dp-avatar">YA</span>
+    <div><b>{esc(AUTHOR_NAME)}</b><span>Built this playground</span></div>
+  </div>
+  <p>More on decision models is coming: decision APIs compared, then how they work inside.</p>
+  <a class="dp-btn dp-btn-li" href="{LINKEDIN_URL}" target="_blank" rel="noopener"><span class="dp-ico dp-ico-li"></span>Connect on LinkedIn</a>
+</div>
+"""
     )
 
     st.divider()
@@ -788,6 +838,11 @@ st.html(
     {key_chip}
     <span class="dp-chip">Model&nbsp;<code>{esc(MODEL)}</code></span>
     <span class="dp-chip">API&nbsp;<code>{esc(API_VERSION)}</code></span>
+  </div>
+  <div class="dp-links">
+    <span class="dp-by">Built by <b>{esc(AUTHOR_NAME)}</b></span>
+    <a class="dp-btn dp-btn-li" href="{LINKEDIN_URL}" target="_blank" rel="noopener"><span class="dp-ico dp-ico-li"></span>Connect on LinkedIn</a>
+    <a class="dp-btn" href="{GUIDE_URL}" target="_blank" rel="noopener"><span class="dp-ico dp-ico-book"></span>Read the guide</a>
   </div>
 </div>
 """
@@ -1502,4 +1557,7 @@ with tab_guides:
 # =========================================================
 
 st.space("medium")
-st.caption(f"Gemini Decisions Playground · Powered by `{MODEL}` · API `{API_VERSION}`")
+st.caption(
+    f"Gemini Decisions Playground · Powered by `{MODEL}` · API `{API_VERSION}` · "
+    f"[Read the guide]({GUIDE_URL}) · Built by [{AUTHOR_NAME}]({LINKEDIN_URL})"
+)

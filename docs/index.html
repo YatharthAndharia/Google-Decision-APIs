@@ -59,6 +59,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .li-pill { color: #70B5F9; }
   :root:not([data-theme="light"]) {
     --bg: #0F1117; --surface: #171A23; --surface-2: #1D2130; --line: #2A2E3B; --line-strong: #3A3F51;
     --fg: #E7E9F0; --muted: #A2A8BC; --faint: #858BA1;
@@ -72,6 +73,7 @@
     color-scheme: dark;
   }
 }
+:root[data-theme="dark"] .li-pill { color: #70B5F9; }
 :root[data-theme="dark"] {
   --bg: #0F1117; --surface: #171A23; --surface-2: #1D2130; --line: #2A2E3B; --line-strong: #3A3F51;
   --fg: #E7E9F0; --muted: #A2A8BC; --faint: #858BA1;
@@ -178,6 +180,21 @@ section.sec.first { border-top: 0; margin-top: 0; padding-top: 0; }
 .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .btn svg { width: 16px; height: 16px; flex: none; }
 .btn-sm { padding: 7px 12px; font-size: 13.5px; border-radius: 8px; }
+/* LinkedIn connect: brand blue in both themes */
+.btn-li { background: #0A66C2; color: #fff; }
+.btn-li:hover { background: #004182; }
+.rail-foot .btn-li { justify-content: center; }
+.byline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+.byline b { color: var(--fg); font-weight: 600; }
+.avatar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--t-choice)); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 13px; letter-spacing: .02em; }
+.li-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: #0A66C2; font-weight: 600; font-size: 13px; text-decoration: none; }
+.li-pill:hover { border-color: #0A66C2; }
+.li-pill svg { width: 14px; height: 14px; }
+.author-card { margin-top: 56px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 20px; padding: 20px 22px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.author-card .avatar { width: 52px; height: 52px; font-size: 17px; }
+.author-card .t { flex: 1 1 320px; display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+.author-card .t b { color: var(--fg); font-family: var(--font-display); font-size: 17px; }
+.author-card + footer.sources { margin-top: 32px; }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; line-height: 1.4; white-space: nowrap; }
 .chip.noul { color: var(--t-noul); background: var(--t-noul-soft); }
@@ -777,6 +794,7 @@ section.sec.dev-zone {
     </nav>
     <div class="rail-foot">
       <a class="btn btn-primary btn-sm" data-app-link href="#playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>Open the playground</a>
+      <a class="btn btn-li btn-sm" href="https://www.linkedin.com/in/yatharth-andharia-b73506214/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Connect on LinkedIn</a>
       <button class="theme-btn" type="button" data-theme-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Theme: system</span></button>
     </div>
   </aside>
@@ -814,6 +832,11 @@ section.sec.dev-zone {
           <div class="hero-cta">
             <a class="btn btn-primary" data-app-link href="#playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>Open the playground</a>
             <a class="btn btn-ghost" href="#playground"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch the overview · 1:41</a>
+          </div>
+          <div class="byline">
+            <span class="avatar" aria-hidden="true">YA</span>
+            <span>Built by <b>Yatharth Andharia</b></span>
+            <a class="li-pill" href="https://www.linkedin.com/in/yatharth-andharia-b73506214/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Connect</a>
           </div>
           <div class="hero-facts">
             <span><b>3</b> decision types</span>
@@ -1926,6 +1949,15 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
         <span class="note" id="gloss-count"></span>
       </div>
       <dl class="gloss mt-m" id="gloss"></dl>
+
+      <aside class="author-card" aria-label="About the author">
+        <span class="avatar" aria-hidden="true">YA</span>
+        <div class="t">
+          <b>Made by Yatharth Andharia</b>
+          <span>More on decision models is coming: the decision APIs on the market, compared side by side, and then a closer look at how these models are built. Connect on LinkedIn to catch the next part.</span>
+        </div>
+        <a class="btn btn-li" href="https://www.linkedin.com/in/yatharth-andharia-b73506214/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Connect on LinkedIn</a>
+      </aside>
 
       <footer class="sources">
         <p><b style="color:var(--fg)">Sources and credits</b></p>
