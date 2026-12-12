@@ -1,9 +1,13 @@
 import base64
+import hashlib
 import html
+import ipaddress
 import json
 import os
+import secrets
 import threading
 import time
+from collections import deque
 from datetime import date, datetime
 
 import pandas as pd
@@ -35,7 +39,10 @@ MODEL = "gemini-decision-1"
 # ---- Public-deployment guardrails (override any of these in Streamlit secrets) ----
 MAX_RUNS_PER_SESSION = int(setting("MAX_RUNS_PER_SESSION", 10))
 MAX_RUNS_PER_DAY = int(setting("MAX_RUNS_PER_DAY", 200))  # shared by all visitors
-RUN_COOLDOWN_SECONDS = int(setting("RUN_COOLDOWN_SECONDS", 10))
+MAX_RUNS_PER_MINUTE = int(setting("MAX_RUNS_PER_MINUTE", 20))  # shared by all visitors, absorbs spikes
+MAX_RUNS_PER_VISITOR_HOUR = int(setting("MAX_RUNS_PER_VISITOR_HOUR", 5))
+MAX_RUNS_PER_VISITOR_DAY = int(setting("MAX_RUNS_PER_VISITOR_DAY", 15))
+RUN_COOLDOWN_SECONDS = int(setting("RUN_COOLDOWN_SECONDS", 10))  # per visitor, survives a page refresh
 MAX_UPLOAD_MB = int(setting("MAX_UPLOAD_MB", 20))
 MAX_TEXT_CHARS = int(setting("MAX_TEXT_CHARS", 10_000))
 MAX_QUESTIONS = int(setting("MAX_QUESTIONS", 10))
@@ -377,9 +384,72 @@ _default("guide_type", "choice")
 
 
 @st.cache_resource
-def daily_usage():
-    """Run counter shared by every visitor of this app instance (resets daily and on restart)."""
-    return {"day": date.today(), "count": 0, "lock": threading.Lock()}
+def usage_state():
+    """Run counters shared by every visitor of this app instance.
+
+    In memory only: they reset when the app restarts, which is fine for a demo.
+    Visitors are keyed by a salted hash of their IP, so raw addresses are never stored.
+    """
+    return {
+        "day": date.today(),
+        "count": 0,                # runs today, all visitors
+        "minute": deque(),         # run times in the last minute, all visitors
+        "visitors": {},            # visitor hash -> run times in the last 24 hours
+        "salt": secrets.token_hex(16),
+        "lock": threading.Lock(),
+    }
+
+
+def _public_ip(value):
+    try:
+        ip = ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+    return ip if ip.is_global else None
+
+
+def visitor_key(salt):
+    """Identify the visitor across page refreshes. Returns (key, source); key is None when unknown.
+
+    Behind a proxy (Streamlit Community Cloud) the TCP peer is the proxy, so read X-Forwarded-For
+    and take the right-most public address: entries a client adds itself sit further left.
+    Locally there is no public address, and only the per-session limits apply.
+    """
+    forwarded = st.context.headers.get("X-Forwarded-For", "") or ""
+    for part in reversed(forwarded.split(",")):
+        ip = _public_ip(part)
+        if ip:
+            return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:20], "forwarded"
+    ip = _public_ip(st.context.ip_address or "")
+    if ip:
+        return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:20], "peer"
+    return None, "none"
+
+
+def _wait_text(seconds):
+    if seconds < 90:
+        return f"{int(seconds) + 1} second(s)"
+    if seconds < 5400:
+        return f"{int(seconds // 60) + 1} minute(s)"
+    return f"{int(seconds // 3600) + 1} hour(s)"
+
+
+def _recent(runs, now):
+    return [t for t in runs if now - t < 86_400]
+
+
+def runs_left():
+    """Runs this visitor can still make now, for the 'runs left' hint."""
+    left = MAX_RUNS_PER_SESSION - ss.run_count
+    usage = usage_state()
+    key, _ = visitor_key(usage["salt"])
+    if key:
+        now = time.time()
+        with usage["lock"]:
+            runs = _recent(usage["visitors"].get(key, []), now)
+        last_hour = sum(1 for t in runs if now - t < 3600)
+        left = min(left, MAX_RUNS_PER_VISITOR_DAY - len(runs), MAX_RUNS_PER_VISITOR_HOUR - last_hour)
+    return max(left, 0)
 
 
 def try_reserve_run():
@@ -389,18 +459,56 @@ def try_reserve_run():
             f"You've reached the limit of {MAX_RUNS_PER_SESSION} runs for this session. "
             "Thanks for trying the playground!"
         )
-    wait = RUN_COOLDOWN_SECONDS - (time.time() - ss.last_run_at)
-    if wait > 0:
-        return f"Please wait {int(wait) + 1} more second(s) before the next run."
-    usage = daily_usage()
+    now = time.time()
+    usage = usage_state()
+    key, source = visitor_key(usage["salt"])
+    if not ss.get("visitor_logged"):
+        # Shows in the app logs (Manage app → Logs). No IP, only how the visitor was identified.
+        print(f"[rate-limit] new session identified by: {source}", flush=True)
+        ss.visitor_logged = True
+
     with usage["lock"]:
         if usage["day"] != date.today():
             usage["day"], usage["count"] = date.today(), 0
+        runs = _recent(usage["visitors"].get(key, []), now) if key else []
+
+        last_run = max([ss.last_run_at] + runs[-1:])
+        wait = RUN_COOLDOWN_SECONDS - (now - last_run)
+        if wait > 0:
+            return f"Please wait {_wait_text(wait)} before the next run."
+
+        if key and len(runs) >= MAX_RUNS_PER_VISITOR_DAY:
+            return (
+                f"You've used your {MAX_RUNS_PER_VISITOR_DAY} runs for today. "
+                f"Please come back in about {_wait_text(runs[0] + 86_400 - now)}."
+            )
+        last_hour = [t for t in runs if now - t < 3600]
+        if key and len(last_hour) >= MAX_RUNS_PER_VISITOR_HOUR:
+            return (
+                f"You've used your {MAX_RUNS_PER_VISITOR_HOUR} runs for this hour. "
+                f"Please try again in about {_wait_text(last_hour[0] + 3600 - now)}."
+            )
+
+        minute = usage["minute"]
+        while minute and now - minute[0] >= 60:
+            minute.popleft()
+        if len(minute) >= MAX_RUNS_PER_MINUTE:
+            return "The playground is busy right now. Please try again in a minute."
         if usage["count"] >= MAX_RUNS_PER_DAY:
             return "The playground has reached today's usage limit. Please try again tomorrow."
+
         usage["count"] += 1
+        minute.append(now)
+        if key:
+            runs.append(now)
+            usage["visitors"][key] = runs
+            if len(usage["visitors"]) > 10_000:  # keep memory bounded
+                usage["visitors"] = {
+                    k: v for k, v in usage["visitors"].items() if v and now - v[-1] < 86_400
+                }
+
     ss.run_count += 1
-    ss.last_run_at = time.time()
+    ss.last_run_at = now
     return None
 
 
@@ -790,7 +898,7 @@ with st.sidebar:
     )
     st.caption(
         f"Public demo limits: {MAX_UPLOAD_MB} MB of media per request, "
-        f"{MAX_RUNS_PER_SESSION} runs per session."
+        f"{MAX_RUNS_PER_VISITOR_HOUR} runs per hour and {MAX_RUNS_PER_VISITOR_DAY} per day per visitor."
     )
 
     st.divider()
@@ -1221,10 +1329,9 @@ with side_col:
                 if len(issues) > 8:
                     st.caption(f"…and {len(issues) - 8} more")
         else:
-            runs_left = max(MAX_RUNS_PER_SESSION - ss.run_count, 0)
             st.caption(
                 f"Sends {len(questions_value)} question(s) to `{MODEL}` in one request. "
-                f"{runs_left} run(s) left in this session."
+                f"{runs_left()} run(s) left for now."
             )
 
         if ss.last_error:
