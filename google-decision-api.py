@@ -408,22 +408,55 @@ def _public_ip(value):
     return ip if ip.is_global else None
 
 
-def visitor_key(salt):
-    """Identify the visitor across page refreshes. Returns (key, source); key is None when unknown.
+def _exempt_networks():
+    """EXEMPT_IPS from secrets: addresses or ranges with no run limits, e.g. "1.2.3.4, 2a02:1:2:3::/64"."""
+    raw = setting("EXEMPT_IPS", "") or ""
+    items = raw if isinstance(raw, (list, tuple)) else str(raw).split(",")
+    networks = []
+    for item in items:
+        item = str(item).strip()
+        if not item:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(item, strict=False))
+        except ValueError:
+            print(f"[rate-limit] ignoring invalid EXEMPT_IPS entry: {item!r}", flush=True)
+    return networks
+
+
+EXEMPT_NETWORKS = _exempt_networks()
+
+
+def visitor_ip():
+    """The visitor's public IP and how it was found ("forwarded", "peer" or "none").
 
     Behind a proxy (Streamlit Community Cloud) the TCP peer is the proxy, so read X-Forwarded-For
-    and take the right-most public address: entries a client adds itself sit further left.
+    and take the right-most public address: entries a client adds itself sit further left, so
+    nobody can claim another address (or an exempt one) by sending the header themselves.
     Locally there is no public address, and only the per-session limits apply.
     """
     forwarded = st.context.headers.get("X-Forwarded-For", "") or ""
     for part in reversed(forwarded.split(",")):
         ip = _public_ip(part)
         if ip:
-            return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:20], "forwarded"
+            return ip, "forwarded"
     ip = _public_ip(st.context.ip_address or "")
     if ip:
-        return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:20], "peer"
+        return ip, "peer"
     return None, "none"
+
+
+def is_exempt():
+    ip, _ = visitor_ip()
+    return ip is not None and any(ip in net for net in EXEMPT_NETWORKS)
+
+
+def visitor_key(salt):
+    """Identify the visitor across page refreshes. Returns (key, source); key is None when unknown."""
+    ip, source = visitor_ip()
+    if ip is None:
+        return None, source
+    return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:20], source
 
 
 def _wait_text(seconds):
@@ -439,7 +472,9 @@ def _recent(runs, now):
 
 
 def runs_left():
-    """Runs this visitor can still make now, for the 'runs left' hint."""
+    """Runs this visitor can still make now, for the 'runs left' hint. None means unlimited."""
+    if is_exempt():
+        return None
     left = MAX_RUNS_PER_SESSION - ss.run_count
     usage = usage_state()
     key, _ = visitor_key(usage["salt"])
@@ -454,6 +489,9 @@ def runs_left():
 
 def try_reserve_run():
     """Check the guardrails and reserve one API call. Returns an error message or None."""
+    if is_exempt():
+        # Exempt runs skip every limit and don't count toward the shared caps.
+        return None
     if ss.run_count >= MAX_RUNS_PER_SESSION:
         return (
             f"You've reached the limit of {MAX_RUNS_PER_SESSION} runs for this session. "
@@ -1329,9 +1367,10 @@ with side_col:
                 if len(issues) > 8:
                     st.caption(f"…and {len(issues) - 8} more")
         else:
+            left = runs_left()
             st.caption(
                 f"Sends {len(questions_value)} question(s) to `{MODEL}` in one request. "
-                f"{runs_left()} run(s) left for now."
+                + ("No run limits on your connection." if left is None else f"{left} run(s) left for now.")
             )
 
         if ss.last_error:
