@@ -827,6 +827,41 @@ section.sec.dev-zone {
 .mk-table td, .mk-table th { white-space: nowrap; }
 .mk-table tr.sep td { background: var(--surface-2); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
 
+/* compare */
+.cmp-controls { padding: 14px 18px; display: grid; gap: 12px; border-bottom: 1px solid var(--line); }
+.cmp-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cmp-presets .gl, .cmp-group .gl { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+.cmp-presets button { min-height: 34px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--fg); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cmp-presets button:hover { border-color: var(--accent); color: var(--accent); }
+.cmp-groups { display: grid; gap: 8px; }
+.cmp-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cmp-chip { min-height: 34px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); font-size: 13.5px; cursor: pointer; }
+.cmp-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.cmp-chip:disabled { opacity: .6; cursor: not-allowed; background: var(--surface-2); }
+.cmp-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.swipe-hint { display: none; }
+.cmp-diff { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.cmp-diff input { width: 18px; height: 18px; }
+.cmp-wrap { border: 0; border-radius: 0; }
+table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.cmp th, .cmp td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; font-size: 14px; white-space: normal; line-height: 1.45; }
+.cmp thead th { background: var(--surface-2); vertical-align: bottom; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--fg); }
+.cmp thead th.crit { font-size: 12.5px; color: var(--muted); }
+.cmp th.crit { width: 132px; color: var(--muted); font-size: 12.5px; font-weight: 600; position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.cmp thead th.crit { background: var(--surface-2); }
+.cmp .mh { display: grid; gap: 4px; justify-items: start; }
+.cmp .mh b { font-family: var(--font-display); font-size: 15.5px; }
+.cmp .mh span.mk { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.cmp .mh button { font-size: 12px; color: var(--faint); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; }
+.cmp td.best { background: var(--good-soft); font-weight: 600; }
+.cmp td.best::after { content: "Best in row"; display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--good); margin-top: 4px; }
+.cmp-empty { padding: 28px 18px; text-align: center; color: var(--muted); }
+.cmp-note { padding: 10px 18px 14px; }
+.all-table summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
+@media (max-width: 700px) { .cmp th.crit { width: 96px; font-size: 12px; } .cmp th, .cmp td { padding: 10px; font-size: 13px; }
+  .cmp-group { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .cmp-group::-webkit-scrollbar { display: none; } .cmp-group .gl, .cmp-chip { flex: none; }
+  .swipe-hint { display: block; padding: 0 18px 8px; } }
+
 /* profiles */
 .pf-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .pf-filters button { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 14px; cursor: pointer; }
@@ -902,7 +937,7 @@ section.sec.dev-zone {
 <div class="shell">
   <aside class="rail" aria-label="Contents">
     <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="#fff"/></svg></span>Decision Model Market</a>
-    <nav id="toc"><p class="rail-label">Overview</p><ol><li><a href="#start">Start here</a></li><li><a href="#timeline">14 weeks, 46 models</a></li><li><a href="#families">Five families</a></li></ol><p class="rail-label">Compare</p><ol><li><a href="#compare">Side by side</a></li><li><a href="#profiles">Model profiles</a></li><li><a href="#cost">Cost calculator</a></li><li><a href="#calibration">Who backs “how sure”</a></li></ol><p class="rail-label">Choose</p><ol><li><a href="#picker">Picker</a></li><li><a href="#watch">Retired and licence traps</a></li></ol><p class="rail-label">About</p><ol><li><a href="#method">Method and sources</a></li></ol></nav>
+    <nav id="toc"><p class="rail-label">Overview</p><ol><li><a href="#start">Start here</a></li><li><a href="#timeline">14 weeks, 46 models</a></li><li><a href="#families">Five families</a></li></ol><p class="rail-label">Compare</p><ol><li><a href="#compare">Compare side by side</a></li><li><a href="#profiles">Model profiles</a></li><li><a href="#cost">Cost calculator</a></li><li><a href="#calibration">Who backs “how sure”</a></li></ol><p class="rail-label">Choose</p><ol><li><a href="#picker">Picker</a></li><li><a href="#watch">Retired and licence traps</a></li></ol><p class="rail-label">About</p><ol><li><a href="#method">Method and sources</a></li></ol></nav>
     <div class="rail-foot">
       <a class="btn btn-primary btn-sm" href="#picker">Find your pick</a>
       <a class="btn btn-ghost btn-sm" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>EP 01: the guide</a>
@@ -913,7 +948,7 @@ section.sec.dev-zone {
 
   <main id="main">
     <div class="topbar">
-      <nav aria-label="Contents" id="toc-mobile"><a href="#start">Start here</a><a href="#timeline">14 weeks, 46 models</a><a href="#families">Five families</a><a href="#compare">Side by side</a><a href="#profiles">Model profiles</a><a href="#cost">Cost calculator</a><a href="#calibration">Who backs “how sure”</a><a href="#picker">Picker</a><a href="#watch">Retired and licence traps</a><a href="#method">Method and sources</a></nav>
+      <nav aria-label="Contents" id="toc-mobile"><a href="#start">Start here</a><a href="#timeline">14 weeks, 46 models</a><a href="#families">Five families</a><a href="#compare">Compare side by side</a><a href="#profiles">Model profiles</a><a href="#cost">Cost calculator</a><a href="#calibration">Who backs “how sure”</a><a href="#picker">Picker</a><a href="#watch">Retired and licence traps</a><a href="#method">Method and sources</a></nav>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Change theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Theme: system</span></button>
     </div>
 
@@ -922,7 +957,7 @@ section.sec.dev-zone {
       <div class="mk-hero">
         <span class="series-tag">Decision Models · Episode 2</span>
         <h1>The decision model market, compared. <span class="soft">46 models, 22 makers, 14 weeks.</span></h1>
-        <p class="lede">In September there was one decision model on OpenRouter. By late December there were 46, from Google, OpenAI, Microsoft, NVIDIA, Cloudflare and 17 more. At the same time, most of the old "train your own classifier" products were switched off. This page maps the whole field, compares every option on the same seven criteria, and helps you pick one.</p>
+        <p class="lede">In September there was one decision model on OpenRouter. By late December there were 46, from TypeSafe, Google, Microsoft, OpenAI, NVIDIA, Cloudflare and 16 more. At the same time, most of the old "train your own classifier" products were switched off. This page maps the whole field, compares every option on the same seven criteria, and helps you pick one.</p>
         <div class="bigstats">
           <div class="bigstat"><b>46</b><span>decision models on OpenRouter</span></div>
           <div class="bigstat"><b>22</b><span>makers, Google the 16th to arrive</span></div>
@@ -968,7 +1003,7 @@ section.sec.dev-zone {
       <h2>Five families, one job</h2>
       <div class="prose"><p class="lede">Every option here turns an input into a choice your code can act on. They differ in how they do it, what they cost to set up, and whether the confidence they return means anything.</p></div>
       <div class="fam-grid mt-l">
-        <div class="fam-card"><div class="fhead"><span class="num">1</span><span class="chip noul">probabilities, one pass</span></div><h3>Hosted decision APIs</h3><p>Ask yes / no, choice or score questions about an input. Get a probability for every option, with no text generated.</p><span class="who">Google · OpenAI · Microsoft · TypeSafe Jev · NVIDIA</span><span class="best">Best when you want accuracy and calibrated scores without running anything.</span></div>
+        <div class="fam-card"><div class="fhead"><span class="num">1</span><span class="chip noul">probabilities, one pass</span></div><h3>Hosted decision APIs</h3><p>Ask yes / no, choice or score questions about an input. Get a probability for every option, with no text generated.</p><span class="who">TypeSafe Jev · Google · Microsoft · OpenAI · NVIDIA</span><span class="best">Best when you want accuracy and calibrated scores without running anything.</span></div>
         <div class="fam-card"><div class="fhead"><span class="num">2</span><span class="chip plain">host it yourself</span></div><h3>Open-weight decision models</h3><p>The same kind of model with downloadable weights. Most are also served by an API.</p><span class="who">Cloudflare Clef · Perplexity Decider · Liquid d1 · d3 · Strands Decider</span><span class="best">Best when data must stay on your servers, or volume makes hosting cheaper.</span></div>
         <div class="fam-card"><div class="fhead"><span class="num">3</span><span class="chip choice">flexible</span></div><h3>Prompted LLMs</h3><p>Ask a chat model to answer in a fixed format. It can explain itself, but probabilities are missing or uncalibrated.</p><span class="who">Claude · GPT · any open LLM</span><span class="best">Best when you need the reason, or the task changes too often to define options.</span></div>
         <div class="fam-card"><div class="fhead"><span class="num">4</span><span class="chip score">fixed categories</span></div><h3>Safety-only APIs</h3><p>Score built-in categories such as hate, violence or jailbreak attempts. You can't ask your own questions.</p><span class="who">OpenAI Moderation · Mistral Moderation · Azure Content Safety · Bedrock Guardrails</span><span class="best">Best as a free or cheap first filter for harmful content.</span></div>
@@ -979,31 +1014,19 @@ section.sec.dev-zone {
     <!-- ===================== COMPARE ===================== -->
     <section class="sec" id="compare">
       <p class="eyebrow">Compare · 1</p>
-      <h2>Seven criteria, side by side</h2>
-      <div class="prose"><p class="lede">The same seven questions for every option: what it decides, whether its probabilities are backed, what it reads, how much setup it needs, how fast the vendor says it is, what 1,000 decisions cost, and its licence and status.</p></div>
-      <p class="muted mt-m" style="max-width:68ch">Cost assumes about 500 input tokens per decision, plus 10 output tokens for the prompted LLM, at list prices on 26 Dec 2026. Latency figures are vendor claims, not measurements. Scroll sideways on small screens.</p>
-      <div class="table-wrap mt-m">
-        <table class="mk-table">
-          <thead><tr><th>Option</th><th>Decides</th><th>Probabilities</th><th>Inputs</th><th>Setup</th><th>Latency (vendor)</th><th>Cost / 1,000</th><th>Licence · status</th></tr></thead>
-          <tbody>
-            <tr class="sep"><td colspan="8">Hosted decision APIs</td></tr>
-            <tr><th>Google Gemini Decision 2</th><td>Yes / no, choice, score</td><td class="hi">Yes. Publishes calibration (self-reported)</td><td class="hi">Text, image, audio, video, PDF</td><td>Write questions</td><td>120–170 ms</td><td>$0.05</td><td>Closed · AI Studio; Cloud preview</td></tr>
-            <tr><th>OpenAI Decisions (gpt-6-luna)</th><td>Yes / no, choice, score</td><td>Yes. No calibration claim</td><td>Text, image, JSON, chat and tool history</td><td>Write questions</td><td>"~10× faster than Responses"</td><td>$0.05 · cached $0.005</td><td>Closed · GA</td></tr>
-            <tr><th>Microsoft-Decision-1.1</th><td>Yes / no, choice, score</td><td>Yes. "Strongest on familiar tasks"</td><td>Text, image</td><td>Write questions</td><td>Not published</td><td>$0.021</td><td>Closed · GA (Foundry)</td></tr>
-            <tr><th>TypeSafe Jev 1.16</th><td>Yes / no, choice, score, image region</td><td>Yes. No metric published</td><td>Text, image</td><td>Write questions</td><td>Not published</td><td>$0.0105</td><td>Closed</td></tr>
-            <tr><th>NVIDIA Nemotron 3.5 Decision 8B</th><td>Typed, probabilistic answers</td><td>Yes. No metric seen</td><td>Text</td><td>Write questions</td><td>Not published</td><td>$0.021</td><td>Not checked</td></tr>
-            <tr><th>Celeris 1.1</th><td>Yes / no, choice, score</td><td>Yes. No metric seen</td><td>Text</td><td>Write questions</td><td>Not published</td><td class="hi">$0.002</td><td>Not checked</td></tr>
-            <tr class="sep"><td colspan="8">Open-weight decision models</td></tr>
-            <tr><th>Cloudflare Clef / Clef-omni</th><td>Yes / no, choice, score</td><td>Yes. No metric published</td><td>Text, image · omni adds audio, video</td><td>Write questions</td><td>Clef-flash 38.8 ms (own test)</td><td>$0.019–0.12</td><td class="hi">Apache-2.0</td></tr>
-            <tr><th>Perplexity Decider</th><td>Yes / no, choice, score</td><td>Yes. No calibration claim</td><td>Text, image</td><td>Write questions</td><td>Not published</td><td>$0.005–0.01</td><td class="hi">Apache-2.0</td></tr>
-            <tr><th>Liquid d1.3</th><td>Choice, yes / no, detection</td><td>Yes. "Calibrated", no metric</td><td>Text, image</td><td>Write questions</td><td>d1-3B: 8 ms on RTX 4090 (Liquid)</td><td>$0.01</td><td>d1 weights: LFM 1.0</td></tr>
-            <tr class="sep"><td colspan="8">For comparison</td></tr>
-            <tr><th>Claude Haiku 5.5, prompted</th><td>Anything you describe</td><td>No logprobs. Self-reported only</td><td>Text, image, PDF</td><td>Write a prompt</td><td>Not published</td><td>$0.055</td><td>Closed · GA</td></tr>
-            <tr><th>Bedrock Guardrails</th><td>Safety and policy only</td><td>Filter levels, not probabilities</td><td>Text, image</td><td>Configure policies</td><td>Not published</td><td>$0.30 per policy</td><td>Closed · GA</td></tr>
-            <tr><th>AWS Comprehend custom</th><td>Your labels</td><td>Confidence per class</td><td>Text</td><td>Label data and train</td><td>Not published</td><td>$10 (async)</td><td>Closed · GA</td></tr>
-          </tbody>
-        </table>
+      <h2>Compare side by side</h2>
+      <div class="prose"><p class="lede">Pick up to four options. Each column answers the same seven questions, and the best value in a row is highlighted. Start with the big four, or use a preset.</p></div>
+      <div class="panel mt-l">
+        <div class="panel-head"><span class="panel-title">Compare <span id="cmp-n"></span></span><label class="chk cmp-diff"><input type="checkbox" id="cmp-diff">Only differences</label></div>
+        <div class="cmp-controls">
+          <div class="cmp-presets" id="cmp-presets"></div>
+          <div class="cmp-groups" id="cmp-chips"></div>
+        </div>
+        <p class="note swipe-hint">Swipe the table sideways to see every column.</p>
+        <div class="table-wrap cmp-wrap"><table class="cmp" id="cmp"></table></div>
+        <p class="note cmp-note">Cost assumes about 500 input tokens per decision, plus 10 output tokens for the prompted LLM, at list prices on 26 Dec 2026. Latency figures are vendor claims, not measurements.</p>
       </div>
+      <details class="all-table mt-m"><summary>All options in one table</summary><div class="table-wrap mt-m"><table class="mk-table" id="all-table"></table></div></details>
     </section>
 
     <!-- ===================== PROFILES ===================== -->
@@ -1046,9 +1069,10 @@ section.sec.dev-zone {
       <h2>"How sure" is a promise. Who backs it?</h2>
       <div class="prose"><p class="lede">A decision model's value is the number next to the answer. If 90% does not mean right nine times in ten, you can't set a threshold on it. Here is what each vendor actually says.</p></div>
       <div class="claim-list mt-l">
+        <div class="claim-row"><b>TypeSafe Jev</b><span>Publishes no calibration metric of its own. In Google's table, Jev 1.14's top-1 calibration error is 0.049.</span><span class="ctag hedge">No metric</span></div>
         <div class="claim-row"><b>Google</b><span>Publishes a top-1 calibration error of 0.025 for Decision 1, ahead of Jev (0.049) and GPT-6 Luna (0.072), in Google's own table. Its Decision 2 notes say calibration changed and to re-test your thresholds.</span><span class="ctag self">Self-reported</span></div>
-        <div class="claim-row"><b>OpenAI</b><span>Makes no calibration claim, and tells you to set thresholds on your own labelled data.</span><span class="ctag none">No claim</span></div>
         <div class="claim-row"><b>Microsoft</b><span>Says calibration is "strongest on familiar task types" and to validate on your data.</span><span class="ctag hedge">Hedged</span></div>
+        <div class="claim-row"><b>OpenAI</b><span>Makes no calibration claim, and tells you to set thresholds on your own labelled data.</span><span class="ctag none">No claim</span></div>
         <div class="claim-row"><b>Independent</b><span>An audit of one open decision model found it "confident, not calibrated": only 28% of its answers held when the option order changed. A separate study found Jev statistically tied with a large open LLM read at its answer token on many tasks.</span><span class="ctag ind">Audited</span></div>
       </div>
       <div class="callout mt-m"><b>Whatever you pick,</b> run it on a few hundred of your own labelled examples. Set your thresholds from that test, not from the vendor's numbers, and re-test when the model version changes.</div>
@@ -1137,9 +1161,10 @@ section.sec.dev-zone {
         <p><b style="color:var(--fg)">Sources</b></p>
         <ul>
           <li>Catalogue: <a href="https://openrouter.ai/api/v1/models?output_modalities=decisions" target="_blank" rel="noopener">OpenRouter decision models</a> (snapshots of 12 and 26 Dec 2026).</li>
+          <li>TypeSafe: <a href="https://openrouter.ai/docs/guides/community/jev" target="_blank" rel="noopener">Jev on OpenRouter</a>.</li>
           <li>Google: <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">Gemini Decision 2</a>, <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" target="_blank" rel="noopener">Gemini Decisions API launch</a>, <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">docs</a>; calibration table via <a href="https://www.marktechpost.com/2026/11/11/google-gemini-decisions-api-gemini-decision-1/" target="_blank" rel="noopener">MarkTechPost</a>.</li>
-          <li>OpenAI: <a href="https://developers.openai.com/docs/guides/decisions" target="_blank" rel="noopener">Decisions guide</a>, <a href="https://developers.openai.com/docs/models/gpt-6-luna" target="_blank" rel="noopener">gpt-6-luna</a>, <a href="https://developers.openai.com/api/docs/guides/supervised-fine-tuning" target="_blank" rel="noopener">fine-tuning</a>.</li>
           <li>Microsoft: <a href="https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision" target="_blank" rel="noopener">Microsoft-Decision in Foundry</a>, <a href="https://learn.microsoft.com/azure/ai-services/language-service/custom-text-classification/overview" target="_blank" rel="noopener">custom text classification</a>.</li>
+          <li>OpenAI: <a href="https://developers.openai.com/docs/guides/decisions" target="_blank" rel="noopener">Decisions guide</a>, <a href="https://developers.openai.com/docs/models/gpt-6-luna" target="_blank" rel="noopener">gpt-6-luna</a>, <a href="https://developers.openai.com/api/docs/guides/supervised-fine-tuning" target="_blank" rel="noopener">fine-tuning</a>.</li>
           <li>Open weights: <a href="https://blog.cloudflare.com/clef-decision-models/" target="_blank" rel="noopener">Cloudflare Clef</a>, <a href="https://www.perplexity.ai/hub/blog/perplexity-decider" target="_blank" rel="noopener">Perplexity Decider</a>, <a href="https://huggingface.co/LiquidAI/d1-3B" target="_blank" rel="noopener">Liquid d1</a>, <a href="https://huggingface.co/vllm-sr/d3" target="_blank" rel="noopener">d3</a>, <a href="https://thenewstack.io/aws-strands-decider-v2/" target="_blank" rel="noopener">Strands Decider v2</a>.</li>
           <li>Comparison prices: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude</a>, <a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">Bedrock</a>, <a href="https://aws.amazon.com/comprehend/pricing/" target="_blank" rel="noopener">Comprehend</a>.</li>
           <li>Independent work: <a href="https://arxiv.org/abs/2612.00235" target="_blank" rel="noopener">calibration audit (arXiv 2612.00235)</a>, <a href="https://arxiv.org/abs/2609.37647" target="_blank" rel="noopener">Jev vs open LLMs (arXiv 2609.37647)</a>, <a href="https://arxiv.org/abs/2610.33775" target="_blank" rel="noopener">The Hitchhiker's Guide to System 1 Models</a>.</li>
@@ -1217,40 +1242,106 @@ const MAKERS = [
 /* ============ model data ============ */
 const MODS = ["text", "image", "audio", "video", "pdf"];
 const MODELS = [
-  { id: "gemini", name: "Gemini Decision 2", maker: "Google", fam: "api", in: ["text", "image", "audio", "video", "pdf"], ppm: 0.10, lic: "Closed", status: "AI Studio; public preview on Google Cloud",
-    claim: "120–170 ms end to end; ties for first on the Artificial Analysis Decision Index (79); 30B+ decisions served.", caveat: "Calibration changed from Decision 1: re-test thresholds when you upgrade.", src: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" },
-  { id: "openai", name: "OpenAI Decisions", maker: "OpenAI · gpt-6-luna", fam: "api", in: ["text", "image"], ppm: 0.10, lic: "Closed", status: "GA",
-    claim: "About 10× faster than the Responses API; zero data retention, HIPAA, US and EU residency. Cached input $0.01 per million.", caveat: "No calibration claim. Up to 400 questions; no audio or files. Also reads JSON and chat and tool history.", src: "https://developers.openai.com/docs/guides/decisions" },
-  { id: "microsoft", name: "Microsoft-Decision-1.1", maker: "Microsoft · Foundry", fam: "api", in: ["text", "image"], ppm: 0.042, lic: "Closed", status: "GA",
-    claim: "EU and US data zones in Foundry.", caveat: "Calibration is \"strongest on familiar task types\"; validate on your data.", src: "https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision" },
-  { id: "jev", name: "Jev 1.16", maker: "TypeSafe", fam: "api", in: ["text", "image"], ppm: 0.021, lic: "Closed", status: "Listed on OpenRouter",
+  { id: "jev", decides: "Yes / no, choice, score, image region", prob: "Yes. No metric published", setup: "Write questions", lat: "Not published", name: "Jev 1.16", maker: "TypeSafe", fam: "api", in: ["text", "image"], ppm: 0.021, lic: "Closed", status: "Listed on OpenRouter",
     claim: "The first decision model on OpenRouter (18 Sep). Answers many questions in parallel: probabilities, choices, scores or bounding boxes.", caveat: "No calibration metric published. Sources describe its access differently.", src: "https://openrouter.ai/typesafe/jev-1.16" },
-  { id: "nemotron", name: "Nemotron 3.5 Decision 8B", maker: "NVIDIA", fam: "api", in: ["text"], ppm: 0.042, lic: "Not checked", status: "Listed 16 Dec",
+  { id: "gemini", decides: "Yes / no, choice, score", prob: "Yes. Publishes calibration (self-reported)", setup: "Write questions", lat: "120–170 ms", name: "Gemini Decision 2", maker: "Google", fam: "api", in: ["text", "image", "audio", "video", "pdf"], ppm: 0.10, lic: "Closed", status: "AI Studio; public preview on Google Cloud",
+    claim: "120–170 ms end to end; ties for first on the Artificial Analysis Decision Index (79); 30B+ decisions served.", caveat: "Calibration changed from Decision 1: re-test thresholds when you upgrade.", src: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" },
+  { id: "microsoft", decides: "Yes / no, choice, score", prob: "Yes. \"Strongest on familiar tasks\"", setup: "Write questions", lat: "Not published", name: "Microsoft-Decision-1.1", maker: "Microsoft · Foundry", fam: "api", in: ["text", "image"], ppm: 0.042, lic: "Closed", status: "GA",
+    claim: "EU and US data zones in Foundry.", caveat: "Calibration is \"strongest on familiar task types\"; validate on your data.", src: "https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision" },
+  { id: "openai", decides: "Yes / no, choice, score", prob: "Yes. No calibration claim", setup: "Write questions", lat: "\"~10× faster than Responses\"", costNote: "cached input $0.005", name: "OpenAI Decisions", maker: "OpenAI · gpt-6-luna", fam: "api", in: ["text", "image"], ppm: 0.10, lic: "Closed", status: "GA",
+    claim: "About 10× faster than the Responses API; zero data retention, HIPAA, US and EU residency. Cached input $0.01 per million.", caveat: "No calibration claim. Up to 400 questions; no audio or files. Also reads JSON and chat and tool history.", src: "https://developers.openai.com/docs/guides/decisions" },
+  { id: "nemotron", decides: "Typed, probabilistic answers", prob: "Yes. No metric seen", setup: "Write questions", lat: "Not published", name: "Nemotron 3.5 Decision 8B", maker: "NVIDIA", fam: "api", in: ["text"], ppm: 0.042, lic: "Not checked", status: "Listed 16 Dec",
     claim: "An 8B-parameter decision model returning typed, probabilistic answers.", caveat: "Weights and licence not verified here; text only.", src: "https://openrouter.ai/nvidia/nemotron-3.5-decision-8b" },
-  { id: "celeris", name: "Celeris 1.1", maker: "Celeris", fam: "api", in: ["text"], ppm: 0.004, lic: "Not checked", status: "Listed 3 Dec",
+  { id: "celeris", decides: "Yes / no, choice, score", prob: "Yes. No metric seen", setup: "Write questions", lat: "Not published", name: "Celeris 1.1", maker: "Celeris", fam: "api", in: ["text"], ppm: 0.004, lic: "Not checked", status: "Listed 3 Dec",
     claim: "The cheapest decision model listed: about $0.002 per 1,000 decisions.", caveat: "Text only, and a young maker: test accuracy before you lean on the price.", src: "https://docs.celeris.ai/" },
-  { id: "drex", name: "Drex Max v2", maker: "Nace.AI", fam: "api", in: ["text", "image"], ppm: 0.06, lic: "Not checked", status: "Listed 15 Dec",
+  { id: "drex", decides: "Many questions on one input", prob: "Yes. No metric seen", setup: "Write questions", lat: "Not published", name: "Drex Max v2", maker: "Nace.AI", fam: "api", in: ["text", "image"], ppm: 0.06, lic: "Not checked", status: "Listed 15 Dec",
     claim: "A 27B multimodal decision model, fine-tuned from Drex Max v1.2.", caveat: "Licence not verified here.", src: "https://openrouter.ai/nace-ai/drex-max-v2" },
-  { id: "clef", name: "Clef · Clef-omni", maker: "Cloudflare", fam: "open", in: ["text", "image", "audio", "video"], ppm: 0.038, ppmHi: 0.24, lic: "Apache-2.0", status: "Live since 1 Oct; Clef-2 listed 12 Dec",
-    claim: "Clef-flash 38.8 ms median in Cloudflare's own test; trained with a Brier loss. Omni adds audio and video.", caveat: "No calibration metric published. Price range covers flash to full Clef.", src: "https://blog.cloudflare.com/clef-decision-models/" },
-  { id: "decider", name: "Decider · Decider Flash", maker: "Perplexity", fam: "open", in: ["text", "image"], ppm: 0.01, ppmHi: 0.02, lic: "Apache-2.0", status: "v1.3, free listings on OpenRouter",
-    claim: "Open weights, and some of the lowest list prices among capable models.", caveat: "No calibration claim.", src: "https://www.perplexity.ai/hub/blog/perplexity-decider" },
-  { id: "liquid", name: "d1.3", maker: "Liquid AI", fam: "open", in: ["text", "image"], ppm: 0.02, lic: "d1 weights: LFM 1.0", status: "Listed 16 Dec",
-    claim: "d1-3B runs in about 8 ms on an RTX 4090, per Liquid. Built for routing, classification and detection.", caveat: "LFM licence: free commercial use only under $10M annual revenue.", src: "https://huggingface.co/LiquidAI/d1-3B" },
-  { id: "heygen", name: "HeyGen Decision 1 · turbo", maker: "HeyGen", fam: "api", in: ["text", "image", "audio", "video"], ppm: 0.09, ppmHi: 0.14, lic: "Closed", status: "Listed 13 Nov",
+  { id: "heygen", decides: "Decision questions", prob: "Yes. No claim seen", setup: "Write questions", lat: "Not published", name: "HeyGen Decision 1 · turbo", maker: "HeyGen", fam: "api", in: ["text", "image", "audio", "video"], ppm: 0.09, ppmHi: 0.14, lic: "Closed", status: "Listed 13 Nov",
     claim: "Reads audio and video as well as text and images.", caveat: "No PDF input; no calibration claim seen.", src: "https://openrouter.ai/heygen/heygen-decision-1" },
-  { id: "subq", name: "SubQ Snap 1.3", maker: "Subquadratic", fam: "special", in: ["text", "image"], ppm: 0.02, lic: "Not checked", status: "Listed 22 Dec",
+  { id: "clef", decides: "Yes / no, choice, score", prob: "Yes. No metric published", setup: "Write questions", lat: "Clef-flash 38.8 ms (own test)", name: "Clef · Clef-omni", maker: "Cloudflare", fam: "open", in: ["text", "image", "audio", "video"], ppm: 0.038, ppmHi: 0.24, lic: "Apache-2.0", status: "Live since 1 Oct; Clef-2 listed 12 Dec",
+    claim: "Clef-flash 38.8 ms median in Cloudflare's own test; trained with a Brier loss. Omni adds audio and video.", caveat: "No calibration metric published. Price range covers flash to full Clef.", src: "https://blog.cloudflare.com/clef-decision-models/" },
+  { id: "decider", decides: "Yes / no, choice, score, locate", prob: "Yes. No calibration claim", setup: "Write questions", lat: "Not published", name: "Decider · Decider Flash", maker: "Perplexity", fam: "open", in: ["text", "image"], ppm: 0.01, ppmHi: 0.02, lic: "Apache-2.0", status: "v1.3, free listings on OpenRouter",
+    claim: "Open weights, and some of the lowest list prices among capable models.", caveat: "No calibration claim.", src: "https://www.perplexity.ai/hub/blog/perplexity-decider" },
+  { id: "liquid", decides: "Choice, yes / no, detection", prob: "Yes. \"Calibrated\", no metric", setup: "Write questions", lat: "d1-3B: 8 ms on RTX 4090 (Liquid)", name: "d1.3", maker: "Liquid AI", fam: "open", in: ["text", "image"], ppm: 0.02, lic: "d1 weights: LFM 1.0", status: "Listed 16 Dec",
+    claim: "d1-3B runs in about 8 ms on an RTX 4090, per Liquid. Built for routing, classification and detection.", caveat: "LFM licence: free commercial use only under $10M annual revenue.", src: "https://huggingface.co/LiquidAI/d1-3B" },
+  { id: "subq", decides: "Structured questions over long state", prob: "Yes. No metric seen", setup: "Write questions", lat: "Not published", name: "SubQ Snap 1.3", maker: "Subquadratic", fam: "special", in: ["text", "image"], ppm: 0.02, lic: "Not checked", status: "Listed 22 Dec",
     claim: "Long context: 393K tokens, aimed at agent steps over a large state.", caveat: "Newest maker in the catalogue; licence not verified.", src: "https://openrouter.ai/subquadratic/subq-snap-1.3" },
-  { id: "guardian", name: "Guardian 1 Decider", maker: "Perplexity", fam: "special", in: ["text", "image"], ppm: 0.02, lic: "Not checked", status: "Listed 17 Dec",
+  { id: "guardian", decides: "Cybersecurity questions", prob: "Yes. No metric seen", setup: "Write questions", lat: "Not published", name: "Guardian 1 Decider", maker: "Perplexity", fam: "special", in: ["text", "image"], ppm: 0.02, lic: "Not checked", status: "Listed 17 Dec",
     claim: "A decision model for cybersecurity questions.", caveat: "Specialised; check it covers your threat categories.", src: "https://openrouter.ai/perplexity/guardian-1-decider" },
-  { id: "prism", name: "Prism", maker: "Morph", fam: "special", in: ["text"], ppm: 0.042, lic: "Not checked", status: "Listed 9 Dec",
+  { id: "prism", decides: "Is it AI-written, and by which provider", prob: "Yes. No metric seen", setup: "None: fixed question", lat: "Not published", name: "Prism", maker: "Morph", fam: "special", in: ["text"], ppm: 0.042, lic: "Not checked", status: "Listed 9 Dec",
     claim: "Detects AI-written text, and can name which of 11 providers wrote it.", caveat: "One fixed question; you can't ask your own.", src: "https://openrouter.ai/morph/prism" },
-  { id: "sage", name: "Sage 2", maker: "Levanto", fam: "special", in: ["text"], ppm: 0.10, lic: "Not checked", status: "Listed 17 Dec",
+  { id: "sage", decides: "Decisions plus typed extraction", prob: "Yes, per answer", setup: "Write questions", lat: "Not published", name: "Sage 2", maker: "Levanto", fam: "special", in: ["text"], ppm: 0.10, lic: "Not checked", status: "Listed 17 Dec",
     claim: "Decisions plus extraction: typed fields such as numbers, dates and durations, each with a probability.", caveat: "Text only, 32K context.", src: "https://openrouter.ai/levanto/sage2" },
+];
+const REFS = [
+  { id: "claude", name: "Claude Haiku 5.5, prompted", maker: "Anthropic", fam: "ref", in: ["text", "image", "pdf"], c1k: 0.055, lic: "Closed", status: "GA", decides: "Anything you describe", prob: "No logprobs. Self-reported only", setup: "Write a prompt", lat: "Not published" },
+  { id: "guardrails", name: "Bedrock Guardrails", maker: "AWS", fam: "ref", in: ["text", "image"], c1k: 0.30, costNote: "per policy", lic: "Closed", status: "GA", decides: "Safety and policy only", prob: "Filter levels, not probabilities", setup: "Configure policies", lat: "Not published" },
+  { id: "comprehend", name: "AWS Comprehend custom", maker: "AWS", fam: "ref", in: ["text"], c1k: 10, costNote: "async", lic: "Closed", status: "GA", decides: "Your labels", prob: "Confidence per class", setup: "Label data and train", lat: "Not published" },
 ];
 const per1k = ppm => ppm * 0.5;
 const money = v => v === 0 ? "$0" : v < 1 ? "$" + (+v.toFixed(4)).toString() : v < 100 ? "$" + v.toFixed(2) : "$" + Math.round(v).toLocaleString("en-US");
-const FAM = { api: ["noul", "Hosted API"], open: ["plain", "Open weights"], special: ["score", "Specialist"] };
+const FAM = { api: ["noul", "Hosted API"], open: ["plain", "Open weights"], special: ["score", "Specialist"], ref: ["choice", "For comparison"] };
+
+/* ============ compare ============ */
+(function compare() {
+  const ALL = [...MODELS, ...REFS], byId = id => ALL.find(m => m.id === id);
+  const BIG4 = ["jev", "gemini", "microsoft", "openai"], MAX = 4;
+  const PRESETS = [["The big four", BIG4], ["Cheapest", ["celeris", "decider", "liquid", "jev"]], ["Open weights", ["clef", "decider", "liquid"]],
+                   ["Audio and video", ["gemini", "clef", "heygen"]], ["Vs. older options", ["gemini", "claude", "guardrails", "comprehend"]]];
+  const GROUPS = [["Hosted APIs", "api"], ["Open weights", "open"], ["Specialists", "special"], ["For comparison", "ref"]];
+  const c1k = m => m.c1k ?? per1k(m.ppm);
+  const costText = m => (m.c1k != null ? money(m.c1k) : money(per1k(m.ppm)) + (m.ppmHi ? "–" + money(per1k(m.ppmHi)) : "")) + (m.costNote ? ` · ${m.costNote}` : "");
+  const readsHtml = m => `<span class="pmods">${MODS.map(k => `<span class="${m.in.includes(k) ? "on" : ""}">${k === "pdf" ? "PDF" : k}</span>`).join("")}</span>`;
+  const ROWS = [
+    ["Decides", m => m.decides], ["Probabilities", m => m.prob], ["Reads", m => m.in.join(","), readsHtml], ["Setup", m => m.setup],
+    ["Latency (vendor)", m => m.lat], ["Cost / 1,000", m => costText(m)], ["Licence · status", m => `${m.lic} · ${m.status}`],
+  ];
+  let sel = [...BIG4];
+  const diff = $("#cmp-diff");
+  $("#cmp-presets").innerHTML = `<span class="gl">Presets</span>` + PRESETS.map(([t], i) => `<button type="button" data-preset="${i}" aria-pressed="false">${esc(t)}</button>`).join("");
+  const chips = () => {
+    $("#cmp-chips").innerHTML = GROUPS.map(([t, f]) => `<div class="cmp-group"><span class="gl">${t}</span>${ALL.filter(m => m.fam === f).map(m => {
+      const on = sel.includes(m.id);
+      return `<button type="button" class="cmp-chip" data-id="${m.id}" aria-pressed="${on}" ${!on && sel.length >= MAX ? "disabled" : ""}>${esc(m.name)}</button>`;
+    }).join("")}</div>`).join("");
+  };
+  const table = () => {
+    const ms = sel.map(byId);
+    $("#cmp-n").textContent = `· ${ms.length} of ${MAX}`;
+    if (!ms.length) { $("#cmp").innerHTML = `<tbody><tr><td class="cmp-empty">Pick an option above, or choose a preset.</td></tr></tbody>`; return; }
+    const minCost = Math.min(...ms.map(c1k)), maxReads = Math.max(...ms.map(m => m.in.length));
+    const head = `<thead><tr><th class="crit" scope="col">Criterion</th>${ms.map(m => `<th scope="col"><div class="mh"><b>${esc(m.name)}</b><span class="mk">${esc(m.maker)}</span><span class="chip ${FAM[m.fam][0]}">${FAM[m.fam][1]}</span><button type="button" data-rm="${m.id}" aria-label="Remove ${esc(m.name)}">Remove</button></div></th>`).join("")}</tr></thead>`;
+    const body = ROWS.map(([label, val, html]) => {
+      const vals = ms.map(val);
+      if (diff.checked && ms.length > 1 && vals.every(v => v === vals[0])) return "";
+      const cells = ms.map((m, i) => {
+        const best = ms.length > 1 && ((label.startsWith("Cost") && c1k(m) === minCost && ms.some(x => c1k(x) !== minCost)) ||
+                                       (label === "Reads" && m.in.length === maxReads && ms.some(x => x.in.length !== maxReads)));
+        return `<td class="${best ? "best" : ""}">${html ? html(m) : esc(vals[i])}</td>`;
+      }).join("");
+      return `<tr><th class="crit" scope="row">${label}</th>${cells}</tr>`;
+    }).join("");
+    $("#cmp").innerHTML = head + `<tbody>${body}</tbody>`;
+    $("#cmp").style.minWidth = `${132 + ms.length * 170}px`;
+  };
+  const presets = () => $$("#cmp-presets [data-preset]").forEach(b => { const ids = PRESETS[+b.dataset.preset][1]; b.setAttribute("aria-pressed", String(ids.length === sel.length && ids.every(i => sel.includes(i)))); });
+  const render = () => { chips(); table(); presets(); };
+  $("#cmp-chips").addEventListener("click", e => {
+    const b = e.target.closest("[data-id]"); if (!b || b.disabled) return;
+    const id = b.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; render();
+  });
+  $("#cmp").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { sel = sel.filter(x => x !== b.dataset.rm); render(); } });
+  $("#cmp-presets").addEventListener("click", e => { const b = e.target.closest("[data-preset]"); if (b) { sel = [...PRESETS[+b.dataset.preset][1]]; render(); } });
+  diff.addEventListener("change", table);
+  render();
+
+  /* the full table, in the same order */
+  const groupName = { api: "Hosted decision APIs", open: "Open-weight decision models", special: "Specialist decision models", ref: "For comparison" };
+  const cols = ["Option", "Decides", "Probabilities", "Reads", "Setup", "Latency (vendor)", "Cost / 1,000", "Licence · status"];
+  $("#all-table").innerHTML = `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+    ["api", "open", "special", "ref"].map(f => `<tr class="sep"><td colspan="8">${groupName[f]}</td></tr>` + ALL.filter(m => m.fam === f).map(m =>
+      `<tr><th>${esc(m.name)}</th><td>${esc(m.decides)}</td><td>${esc(m.prob)}</td><td>${esc(m.in.map(k => k === "pdf" ? "PDF" : k).join(", "))}</td><td>${esc(m.setup)}</td><td>${esc(m.lat)}</td><td>${esc(costText(m))}</td><td>${esc(m.lic + " · " + m.status)}</td></tr>`).join("")).join("") + "</tbody>";
+})();
 
 /* ============ profiles ============ */
 (function profiles() {
@@ -1276,14 +1367,14 @@ const FAM = { api: ["noul", "Hosted API"], open: ["plain", "Open weights"], spec
     const t = Math.max(1, +tok.value || 0), chars = t * 4;
     const dm = id => MODELS.find(m => m.id === id);
     return [
+      ["TypeSafe Jev 1.16", "", "dm", t * 0.021 / 1e6, 1],
+      ["Gemini Decision 2", "", "dm", t * 0.10 / 1e6, 2],
+      ["Microsoft-Decision-1.1", "", "dm", t * 0.042 / 1e6, 3],
+      ["OpenAI Decisions", cache.checked ? "cached input" : "", "dm", t * (cache.checked ? 0.01 : 0.10) / 1e6, 4],
       ["Celeris 1.1", "", "dm", t * dm("celeris").ppm / 1e6],
       ["Perplexity Decider Flash", "open weights", "dm", t * 0.01 / 1e6],
       ["Liquid d1.3", "", "dm", t * 0.02 / 1e6],
-      ["TypeSafe Jev 1.16", "", "dm", t * 0.021 / 1e6],
-      ["Microsoft-Decision-1.1", "", "dm", t * 0.042 / 1e6],
       ["NVIDIA Nemotron 3.5 Decision", "", "dm", t * 0.042 / 1e6],
-      ["Gemini Decision 2", "", "dm", t * 0.10 / 1e6],
-      ["OpenAI Decisions", cache.checked ? "cached input" : "", "dm", t * (cache.checked ? 0.01 : 0.10) / 1e6],
       ["Cloudflare Clef", "open weights", "dm", t * 0.24 / 1e6],
       ["Claude Haiku 5.5", "prompted, no probabilities", "llm", t * 0.10 / 1e6 + 10 * 0.50 / 1e6],
       ["Claude Haiku 4.5", "prompted", "llm", t * 1 / 1e6 + 10 * 5 / 1e6],
@@ -1293,11 +1384,14 @@ const FAM = { api: ["noul", "Hosted API"], open: ["plain", "Open weights"], spec
   };
   const draw = () => {
     const n = Math.max(1, +vol.value || 0);
-    const rows = opts().map(([k, s, c, per]) => [k, s, c, per * n]).sort((a, b) => a[3] - b[3]);
-    const lo = Math.log10(Math.max(rows[0][3], 1e-6)) - 0.3, hi = Math.log10(Math.max(rows[rows.length - 1][3], 1e-6)) + 0.05;
+    const all = opts().map(([k, s, c, per, pin]) => [k, s, c, per * n, pin]);
+    const top = all.filter(r => r[4]).sort((a, b) => a[4] - b[4]), rest = all.filter(r => !r[4]).sort((a, b) => a[3] - b[3]);
+    const costs = all.map(r => r[3]);
+    const lo = Math.log10(Math.max(Math.min(...costs), 1e-6)) - 0.3, hi = Math.log10(Math.max(Math.max(...costs), 1e-6)) + 0.05;
     const w = v => Math.max(2, (Math.log10(Math.max(v, 1e-6)) - lo) / (hi - lo) * 100);
-    $("#c-out").innerHTML = `<p class="note">For ${n.toLocaleString("en-US")} decisions a month:</p>` + rows.map(([k, s, c, v]) =>
-      `<div class="cbar ${c === "dm" ? "" : c}"><span class="k">${esc(k)}${s ? `<small>${esc(s)}</small>` : ""}</span><span class="t"><i style="width:${w(v).toFixed(1)}%"></i></span><span class="v">${money(v)}</span></div>`).join("") +
+    const bar = ([k, s, c, v]) => `<div class="cbar ${c === "dm" ? "" : c}"><span class="k">${esc(k)}${s ? `<small>${esc(s)}</small>` : ""}</span><span class="t"><i style="width:${w(v).toFixed(1)}%"></i></span><span class="v">${money(v)}</span></div>`;
+    $("#c-out").innerHTML = `<p class="note">For ${n.toLocaleString("en-US")} decisions a month. The big four first, then the rest, cheapest first:</p>` + top.map(bar).join("") +
+      `<p class="input-label" style="margin-top:8px">Everything else</p>` + rest.map(bar).join("") +
       `<div class="tl-legend" style="padding:8px 0 0"><span><i style="background:var(--meter)"></i>decision models</span><span><i style="background:var(--t-choice)"></i>prompted LLM</span><span><i style="background:var(--bad)"></i>older services</span></div>`;
   };
   [tok, vol, cache].forEach(el => el.addEventListener("input", draw));
