@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gemini Decisions Guide</title>
-<meta name="description" content="A friendly, interactive guide to decision models, the Gemini Decisions API, the gemini-decision-1 model, its three decision types and the Gemini Decisions Playground, built on real model outputs.">
+<meta name="description" content="A friendly, interactive guide to decision models, the Gemini Decisions API, the gemini-decision-1 and gemini-decision-2 models, their three decision types and the Gemini Decisions Playground, built on real model outputs.">
 <meta property="og:title" content="Gemini Decisions Guide">
 <meta property="og:description" content="Decision models, the Gemini Decisions API and its three decision types, explained with real outputs, use cases and an open playground.">
 <meta property="og:type" content="article">
@@ -12,6 +12,13 @@
 <script>
   // Apply a saved theme before first paint, so the page never flashes the wrong colours.
   try { var t = localStorage.getItem("gdg-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  // Same for the model the guide shows: ?model= in the link wins, then the last choice, then Decision 2.
+  (function () {
+    var q = new URLSearchParams(location.search).get("model"), m = null;
+    try { m = localStorage.getItem("gdg-model"); } catch (e) {}
+    if (q) m = /1$/.test(q) ? "1" : /2$/.test(q) ? "2" : m;
+    document.documentElement.setAttribute("data-model", m === "1" ? "1" : "2");
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +117,24 @@ button { font: inherit; color: inherit; }
 .tnum { font-variant-numeric: tabular-nums; }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; z-index: 50; }
 .skip:focus { left: 12px; }
+
+/* ---------- model switch: data-v="1" / data-v="2" content shows only for the chosen model ---------- */
+:root[data-model="1"] [data-v="2"], :root:not([data-model="1"]) [data-v="1"] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.model-switch { display: grid; gap: 6px; margin-bottom: 14px; }
+.model-switch .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.model-switch .seg button { justify-content: center; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.model-switch .rail-label { margin: 0 0 0 10px; }
+.topbar .model-seg { flex: none; flex-wrap: nowrap; margin-right: 8px; }
+.topbar .model-seg button { padding: 5px 9px; font-size: 13px; }
+.cmp-table td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp-table .sub { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 640px) {
+  .cmp-table { min-width: 0; table-layout: fixed; }
+  .cmp-table th, .cmp-table td { padding-inline: 10px; overflow-wrap: anywhere; }
+  .cmp-table td.num, .cmp-table .sub { white-space: normal; }
+  .cmp-table .chip { font-size: 11px; padding: 2px 7px; }
+}
 
 /* ---------- shell ---------- */
 .shell {
@@ -770,13 +795,15 @@ section.sec.dev-zone {
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="#fff"/></svg></span>
       Gemini Decisions Guide
     </a>
+    <div class="model-switch"><p class="rail-label">Show results for</p><div class="seg" role="group" aria-label="Model shown in this guide"><button type="button" data-model-set="1" aria-pressed="false">Decision 1</button><button type="button" data-model-set="2" aria-pressed="true">Decision 2</button></div></div>
     <nav id="toc">
       <p class="rail-label">Basics</p>
       <ol>
         <li><a href="#start">Start here</a></li>
         <li><a href="#decision-models">Decision models</a></li>
         <li><a href="#the-api">The Decisions API</a></li>
-        <li><a href="#the-model">gemini-decision-1</a></li>
+        <li><a href="#the-model">The model</a></li>
+        <li><a href="#whats-new">Decision 1 vs 2</a></li>
       </ol>
       <p class="rail-label">Decision types</p>
       <ol>
@@ -826,6 +853,7 @@ section.sec.dev-zone {
         <a href="#decision-models">Decision models</a>
         <a href="#the-api">The API</a>
         <a href="#the-model">The model</a>
+        <a href="#whats-new">1 vs 2</a>
         <a href="#three-types">Types</a>
         <a href="#choosing">Which type</a>
         <a href="#yes-no">Yes / No</a>
@@ -839,6 +867,7 @@ section.sec.dev-zone {
         <a href="#good-questions">Tips</a>
         <a href="#glossary">Glossary</a>
       </nav>
+      <div class="seg model-seg" role="group" aria-label="Model shown in this guide"><button type="button" data-model-set="1" aria-pressed="false"><span aria-hidden="true">v1</span><span class="sr">Decision 1</span></button><button type="button" data-model-set="2" aria-pressed="true"><span aria-hidden="true">v2</span><span class="sr">Decision 2</span></button></div>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Change theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Theme: system</span></button>
     </div>
 
@@ -848,7 +877,7 @@ section.sec.dev-zone {
         <div>
           <p class="eyebrow">A guide to the Gemini Decisions API</p>
           <h1>Ask a question. <span class="soft">Get a decision, and how&nbsp;sure&nbsp;it&nbsp;is.</span></h1>
-          <p class="lede">This guide explains decision models, Google's Decisions API, the <code>gemini-decision-1</code> model, its three decision types, and the playground we built to try it. Every answer and number in the examples is a real response from the model.</p>
+          <p class="lede">This guide explains decision models, Google's Decisions API, the <span data-v="1"><code>gemini-decision-1</code></span><span data-v="2"><code>gemini-decision-2</code></span> model, its three decision types, and the playground we built to try it. Every answer in the examples is a real response, and you can switch the whole guide between Decision 1 and Decision 2.</p>
           <div class="hero-cta">
             <a class="btn btn-primary" data-app-link href="#playground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>Open the playground</a>
             <a class="btn btn-ghost" href="#playground"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch the overview · 1:41</a>
@@ -912,12 +941,21 @@ section.sec.dev-zone {
           </div>
           <div class="side lit" id="side-dec">
             <h4><span class="chip noul">Chooses</span> Decision model</h4>
+            <div class="stack" style="gap:12px" data-v="1">
             <div class="mini-probs">
               <div class="pb sel"><span class="lbl">Yes</span><div class="track"><div class="fill" data-w="99" style="width:99%"></div></div><span class="v">99.0%</span></div>
               <div class="pb"><span class="lbl">No</span><div class="track"><div class="fill" data-w="1" style="width:1%"></div></div><span class="v">1.0%</span></div>
             </div>
             <div class="json-mini">{ "noul": 0.99, "confidence": 0.99 }</div>
-            <p class="note">Real response from <code>gemini-decision-1</code>. Your code reads one number.</p>
+            </div>
+            <div class="stack" style="gap:12px" data-v="2">
+            <div class="mini-probs">
+              <div class="pb sel"><span class="lbl">Yes</span><div class="track"><div class="fill" data-w="99.4" style="width:99.4%"></div></div><span class="v">99.4%</span></div>
+              <div class="pb"><span class="lbl">No</span><div class="track"><div class="fill" data-w="0.6" style="width:0.6%"></div></div><span class="v">0.6%</span></div>
+            </div>
+            <div class="json-mini">{ "noul": 0.9943, "confidence": 0.9943 }</div>
+            </div>
+            <p class="note">Real response from <span data-v="1"><code>gemini-decision-1</code></span><span data-v="2"><code>gemini-decision-2</code></span>. Your code reads one number.</p>
           </div>
         </div>
       </div>
@@ -971,7 +1009,7 @@ section.sec.dev-zone {
           <p>One per question, under the same ID.</p>
           <div class="arow"><span class="k">is_scam</span><b style="color:var(--good)">Yes · 99%</b></div>
           <div class="arow"><span class="k">message_type</span><b style="color:var(--t-choice)">delivery</b></div>
-          <div class="arow"><span class="k">risk_level</span><b style="color:var(--t-score)">2.90 / 3</b></div>
+          <div class="arow"><span class="k">risk_level</span><b style="color:var(--t-score)"><span data-v="1">2.90</span><span data-v="2">2.83</span> / 3</b></div>
         </div>
       </div>
 
@@ -995,21 +1033,22 @@ section.sec.dev-zone {
     <!-- ===================== THE MODEL ===================== -->
     <section class="sec" id="the-model">
       <p class="eyebrow">Basics · 3</p>
-      <h2>Meet gemini-decision-1</h2>
+      <h2>Meet <span data-v="1">gemini-decision-1</span><span data-v="2">gemini-decision-2</span></h2>
       <div class="prose">
-        <p class="lede"><code>gemini-decision-1</code> is the model behind the Decisions API. Google released it on November 11, 2026. It reads your input once and scores all of your possible answers together, instead of writing an answer word by word.</p>
+        <p class="lede"><span data-v="1"><code>gemini-decision-1</code> is the first model behind the Decisions API. Google released it on November 11, 2026.</span><span data-v="2"><code>gemini-decision-2</code> is the latest model behind the Decisions API. Google released it on December 15, 2026, five weeks after <code>gemini-decision-1</code>. Both are available.</span> It reads your input once and scores all of your possible answers together, instead of writing an answer word by word.</p>
         <p>That one design choice explains most of its numbers below: it is fast, it costs nothing for output, and asking more questions about the same input barely changes the wait.</p>
       </div>
 
       <div class="facts mt-l">
-        <div class="fact"><span class="big">150–250<small> ms</small></span><span class="what">Typical response time</span><span class="why">End to end, per Google. Time stays almost flat from 1 to 100 questions.</span></div>
+        <div class="fact" data-v="1"><span class="big">150–250<small> ms</small></span><span class="what">Typical response time</span><span class="why">End to end, per Google. Time stays almost flat from 1 to 100 questions.</span></div><div class="fact" data-v="2"><span class="big">120–170<small> ms</small></span><span class="what">Typical response time</span><span class="why">End to end, per Google. Decision 1 was 150–250 ms.</span></div>
         <div class="fact"><span class="big">1,000</span><span class="what">Questions per request</span><span class="why">All read the same shared input.</span></div>
         <div class="fact"><span class="big">256K</span><span class="what">Input tokens</span><span class="why">Room for long documents, images, audio and video.</span></div>
         <div class="fact"><span class="big">$0.10</span><span class="what">Per million input tokens</span><span class="why">The input is billed once per request, however many questions read it.</span></div>
         <div class="fact"><span class="big">$0</span><span class="what">For output</span><span class="why">The model returns scores, not written text.</span></div>
         <div class="fact"><span class="big">5</span><span class="what">Kinds of input</span><span class="why">Text, image, audio, video and PDF, mixed freely in one request.</span></div>
       </div>
-      <p class="note mt-m">Figures from Google's launch post of November 11, 2026. Prices can change, and Google AI Studio has a free tier for trying things out. The model is available through the Gemini API and Google AI Studio, with Google Cloud support announced as coming soon.</p>
+      <p class="note mt-m" data-v="1">Figures from Google's launch post of November 11, 2026. Prices can change, and Google AI Studio has a free tier for trying things out. The model is available through the Gemini API and Google AI Studio, with Google Cloud support announced as coming soon.</p>
+      <p class="note mt-m" data-v="2">Figures from Google's Decision 2 post of December 15, 2026 and its model page. The price is the same as Decision 1. Google AI Studio has a free tier for trying things out, and the model is in public preview on Google Cloud.</p>
 
       <div class="panel mt-l">
         <div class="panel-head"><span class="panel-title">What would it cost?</span></div>
@@ -1018,8 +1057,8 @@ section.sec.dev-zone {
             <div class="field">
               <span class="lab">Start from a real example</span>
               <div class="seg" role="group" aria-label="Example size">
-                <button aria-pressed="true" data-tok="341">Scam text · 341 tokens</button>
-                <button aria-pressed="false" data-tok="833">Dinner photo · 833 tokens</button>
+                <button aria-pressed="true" data-tok="341" data-toks="341,323">Scam text · 341 tokens</button>
+                <button aria-pressed="false" data-tok="833" data-toks="833,806">Dinner photo · 833 tokens</button>
               </div>
             </div>
             <div class="field-row" style="gap:16px; align-items:flex-end">
@@ -1041,6 +1080,53 @@ section.sec.dev-zone {
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ===================== DECISION 1 VS 2 ===================== -->
+    <section class="sec" id="whats-new">
+      <p class="eyebrow">Basics · 4</p>
+      <h2>Decision 1 vs Decision 2</h2>
+      <div class="prose">
+        <p class="lede">Decision 2 takes the same request, costs the same and answers more accurately in Google's tests. Switching means changing one word in your code. The catch is that its probabilities and confidence values are different, so thresholds you tuned on Decision 1 need another look.</p>
+      </div>
+      <div class="field mt-m"><span class="lab">Show the whole guide for</span><div><div class="seg" role="group" aria-label="Model shown in this guide"><button type="button" data-model-set="1" aria-pressed="false">Decision 1</button><button type="button" data-model-set="2" aria-pressed="true">Decision 2</button></div></div></div>
+
+      <div class="table-wrap mt-l">
+        <table class="cmp-table">
+          <thead><tr><th></th><th>Decision 1</th><th>Decision 2</th></tr></thead>
+          <tbody>
+            <tr><th>Model ID</th><td><code>gemini-decision-1</code></td><td><code>gemini-decision-2</code></td></tr>
+            <tr><th>Released</th><td>November 11, 2026</td><td>December 15, 2026</td></tr>
+            <tr><th>Request format</th><td colspan="2">The same: only the model ID changes</td></tr>
+            <tr><th>Price</th><td colspan="2">$0.10 per million input tokens, $0 output</td></tr>
+            <tr><th>Limits</th><td colspan="2">262,144 input tokens and 1,000 questions per request</td></tr>
+            <tr><th>Yes / No range</th><td>0.01 to 0.99</td><td class="hi">The full 0 to 1</td></tr>
+            <tr><th>Rubric score confidence</th><td>Probability of the top level</td><td class="hi">Spread-aware: higher when the weight sits on neighbouring levels, lower when it is split between distant ones</td></tr>
+            <tr><th>Response time, per Google</th><td>150–250 ms</td><td class="hi">120–170 ms</td></tr>
+            <tr><th>Artificial Analysis Decision Index</th><td>66</td><td class="hi">79, tied for first</td></tr>
+            <tr><th>MMLU-Pro (knowledge)</th><td>71.5%</td><td class="hi">82.8%</td></tr>
+            <tr><th>LongBench v2 (long documents)</th><td>55.5%</td><td class="hi">64.0%</td></tr>
+            <tr><th>MMMU-Pro (images)</th><td>58.5%</td><td class="hi">70.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note mt-m">The three benchmark percentages are Google's own results, as transcribed by DataCamp from the chart in Google's post.</p>
+
+      <h3 class="sub-h">The same questions, both models</h3>
+      <p class="muted" style="max-width:68ch">We sent our fourteen example questions to both models. They agreed on every answer. What moved is how sure they were.</p>
+      <div class="table-wrap mt-m"><table class="cmp-table"><thead><tr><th>Question</th><th>Decision 1</th><th>Decision 2</th></tr></thead><tbody id="cmp-body"></tbody></table></div>
+      <p class="note mt-m">Text requests are identical for both models. For the photos, the questions are identical, but the Decision 1 answers come from earlier playground runs whose input differed slightly, so treat small gaps there as noise. Fourteen questions show how the numbers move. They do not measure accuracy.</p>
+      <div class="callout mt-l"><b>Watch rubric confidence.</b> For the hotel review, Decision 2 gives <i>Neutral</i> 85.5% but reports 91.3% confidence, because most of the rest sits on the levels next to it. On Decision 1 those two numbers were always the same.</div>
+
+      <h3 class="sub-h">Moving from Decision 1 to Decision 2</h3>
+      <ol class="steps">
+        <li><span>Change the model ID to <code>gemini-decision-2</code>. Your input and questions stay as they are.</span></li>
+        <li><span>Remove any code that expects Yes / No values to stay between 0.01 and 0.99.</span></li>
+        <li><span>Run a set of examples you already know the answers to, and choose new thresholds for each question type. Google recommends this too.</span></li>
+        <li><span>Test with the same group of questions you use in production. Google says adding or removing questions can shift Decision 2's numbers slightly.</span></li>
+        <li><span>If you used rubric confidence as "the chance of this level", read that level from <code>probabilities</code> instead.</span></li>
+      </ol>
+      <div class="callout mt-l"><b>Which should you use?</b> Start new projects on Decision 2. If you already run Decision 1 with tuned thresholds, re-check them first, then move. We found no shutdown date for Decision 1.</div>
     </section>
 
     <!-- ===================== THREE TYPES ===================== -->
@@ -1253,7 +1339,7 @@ section.sec.dev-zone {
         <li><span>You write the question, for example "Which team should handle this ticket?"</span></li>
         <li><span>You list the options as <b>keys with descriptions</b>. The key, like <code>billing</code>, is what your code receives. The description, like "Payments, invoices, refunds", helps the model understand what belongs there.</span></li>
         <li><span>The model spreads 100% across all options. The highest one becomes <code>choice</code>, and its share becomes <code>confidence</code>.</span></li>
-        <li><span>Look at the <b>runner-up</b> too. In the restaurant review, <code>wait_time</code> won at 80.5% and <code>staff</code> came second at 18.5%. That was a fair reading: the review complains about both the wait and the missing apology.</span></li>
+        <li><span>Look at the <b>runner-up</b> too. In the restaurant review, <code>wait_time</code> won at <span data-v="1">80.5%</span><span data-v="2">70.6%</span> and <code>staff</code> came second at <span data-v="1">18.5%</span><span data-v="2">26.5%</span>. That was a fair reading: the review complains about both the wait and the missing apology.</span></li>
       </ol>
 
       <div class="callout mt-l"><b>Use the gap between the top two.</b> A pick at 95% with the next option at 3% is clear. A pick at 48% with the next at 44% is a coin toss, even though there is still a "winner". Measuring that gap is a simple way to send close calls to a person.</div>
@@ -1356,11 +1442,11 @@ gap = ranked[<span class="c-n">0</span>] - ranked[<span class="c-n">1</span>]   
         <li><span>You list the levels <b>from lowest to highest</b>, each with a short description, such as "Neutral: mixed feelings". The first level is number 0.</span></li>
         <li><span>The model gives every level a probability. The response also includes a <code>legend</code> that maps the numbers back to your level text.</span></li>
         <li><span>The <code>score</code> is the average of the level numbers, weighted by those probabilities. That is why it can fall between levels.</span></li>
-        <li><span><code>confidence</code> is the probability of the single most likely level. Read it next to the score.</span></li>
+        <li data-v="1"><span><code>confidence</code> is the probability of the single most likely level. Read it next to the score.</span></li><li data-v="2"><span><code>confidence</code> looks at the spread across levels. It is close to 1 when the weight sits on one level or its neighbours, and lower when distant levels compete. It is not the top level's probability.</span></li>
       </ol>
 
       <h3 class="sub-h">Try the maths</h3>
-      <p class="muted" style="max-width:68ch">The real hotel review answer has <b>Neutral</b> as the most likely level at 74.8%, but the score is <b>1.96</b>, not 2. A little weight on <i>Unhappy</i> pulls it down more than <i>Happy</i> pushes it up. Move the sliders to see how the score responds.</p>
+      <p class="muted" style="max-width:68ch">The real hotel review answer has <b>Neutral</b> as the most likely level at <span data-v="1">74.8%, but the score is <b>1.96</b>, not 2. A little weight on <i>Unhappy</i> pulls it down more than <i>Happy</i> pushes it up.</span><span data-v="2">85.5%, but the score is <b>2.03</b>, not 2. A little weight on <i>Happy</i> pushes it up more than <i>Unhappy</i> pulls it down.</span> Move the sliders to see how the score responds.</p>
       <div class="panel mt-m" id="score-maths">
         <div class="panel-head">
           <span class="panel-title">Score lab · <span class="mono" style="text-transform:none;letter-spacing:0">satisfaction</span></span>
@@ -1395,11 +1481,11 @@ gap = ranked[<span class="c-n">0</span>] - ranked[<span class="c-n">1</span>]   
         <div class="dist">
           <div class="dist-bars" aria-label="Half on level 0 and half on level 4"><span style="height:50%"><i>50%</i></span><span style="height:0%"><i>0%</i></span><span style="height:0%"><i>0%</i></span><span style="height:0%"><i>0%</i></span><span style="height:50%"><i>50%</i></span></div>
           <div class="dist-axis"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
-          <div class="dist-out"><span>Score <b>2.00</b></span><span>Confidence <b style="color:var(--mid)">50%</b></span></div>
+          <div class="dist-out"><span>Score <b>2.00</b></span><span data-v="1">Confidence <b style="color:var(--mid)">50%</b></span><span data-v="2">Confidence <b style="color:var(--bad)">lower</b></span></div>
           <p style="font-size:14px">The model is split between "very unhappy" and "very happy". The input may be sarcastic or mixed. Look at it.</p>
         </div>
       </div>
-      <p class="note mt-m">Illustration of how the maths works, not real responses.</p>
+      <p class="note mt-m">Illustration of how the maths works, not real responses.<span data-v="1"></span><span data-v="2"> Google says Decision 2 lowers confidence when weight is split across distant levels, but it has not published the formula.</span></p>
 
       <h3 class="sub-h">When to use it, and when not to</h3>
       <div class="two">
@@ -1481,7 +1567,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <p class="eyebrow">Decision types · 6</p>
       <h2>Reading probabilities and confidence</h2>
       <div class="prose">
-        <p class="lede"><b>Probabilities</b> spread 100% across every possible answer. <b>Confidence</b> is the probability of the answer the model picked. In every response we collected, confidence equals the top probability.</p>
+        <p class="lede"><b>Probabilities</b> spread 100% across every possible answer. <span data-v="1"><b>Confidence</b> is the probability of the answer the model picked. In every response we collected, confidence equals the top probability.</span><span data-v="2">For Yes / No and Multiple choice, <b>confidence</b> is the probability of the answer the model picked. For a Rubric score, Decision 2 also looks at how spread out the levels are, so confidence can be above or below the top probability.</span></p>
         <p>Google describes the model as <b>calibrated</b>. That means its confidence tends to match reality: when it says 80%, it is right about 8 times out of 10. That is what lets you set a simple rule in your app, such as "act automatically above 90%, ask a person below it".</p>
       </div>
 
@@ -1492,15 +1578,15 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
             <div class="field">
               <label for="conf-slider">Chance of yes (the <code>noul</code> value)</label>
               <div class="slider" style="grid-template-columns:minmax(0,1fr) 56px">
-                <input type="range" id="conf-slider" min="0" max="100" step="0.5" value="96.9">
+                <input type="range" id="conf-slider" min="0" max="100" step="0.1" value="96.9">
                 <output id="conf-p" for="conf-slider">96.9%</output>
               </div>
             </div>
             <div class="field">
               <span class="lab">Try a real answer</span>
               <div class="field-row">
-                <button class="btn btn-ghost btn-sm" type="button" data-conf="96.9">Email needs a reply · 96.9%</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-conf="11.5">Burger is vegetarian · 11.5%</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-conf="96.9" data-confs="96.9,98.7">Email needs a reply · 96.9%</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-conf="11.5" data-confs="11.5,3.4">Burger is vegetarian · 11.5%</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-conf="55">A close call · 55%</button>
               </div>
             </div>
@@ -1521,7 +1607,8 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <div class="split top mt-l">
         <div class="prose">
           <h3>When confidence is low, look closer</h3>
-          <p>For the dinner photo, the model scored healthiness at 0.59 out of 3 with only <b>53% confidence</b>. It was torn between <i>Very unhealthy</i> (53.0%) and <i>Unhealthy</i> (36.3%). Both are sensible for a burger and fries. Low confidence often means your levels are close together, or the input could honestly go either way.</p>
+          <p data-v="1">For the dinner photo, the model scored healthiness at 0.59 out of 3 with only <b>53% confidence</b>. It was torn between <i>Very unhealthy</i> (53.0%) and <i>Unhealthy</i> (36.3%). Both are sensible for a burger and fries. Low confidence often means your levels are close together, or the input could honestly go either way.</p>
+          <p data-v="2">For the dinner photo, the model scored healthiness at 0.61 out of 3 with only <b>62% confidence</b>. It was a near tie between <i>Very unhealthy</i> (46.6%) and <i>Unhealthy</i> (46.1%). Both are sensible for a burger and fries. Confidence stays above 46.6% because the two levels are neighbours. Low confidence often means your levels are close together, or the input could honestly go either way.</p>
           <p>The fix is usually in the question, not the model. Make the levels more distinct, or add a sentence to each one saying what it looks like.</p>
         </div>
         <div class="stack" style="gap:12px">
@@ -1549,7 +1636,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
           <ul>
             <li><span><b>Answers your code can trust.</b> The answer is always one of yours, with no parsing of free text.</span></li>
             <li><span><b>A number for trust.</b> Calibrated confidence lets you automate the clear cases and review the rest.</span></li>
-            <li><span><b>Fast.</b> Google quotes 150 to 250 ms, nearly flat from 1 to 100 questions.</span></li>
+            <li><span><b>Fast.</b> <span data-v="1">Google quotes 150 to 250 ms, nearly flat from 1 to 100 questions.</span><span data-v="2">Google quotes 120 to 170 ms, down from 150 to 250 ms on Decision 1.</span></span></li>
             <li><span><b>Cheap.</b> Output is free and the input is billed once, however many questions read it.</span></li>
             <li><span><b>Multimodal.</b> Images, audio, video and PDFs work directly. Google notes there are no separate transcription or OCR fees.</span></li>
             <li><span><b>No training.</b> Change the questions and options by editing text. There is no dataset to label.</span></li>
@@ -1613,15 +1700,16 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <p class="eyebrow">Using it · 2</p>
       <h2>The Gemini Decisions Playground</h2>
       <div class="prose">
-        <p class="lede">The playground is a free web app for trying the Decisions API without writing code. You add an input, build your questions, press one button and see the answers as cards. Every example in this guide was made with it.</p>
+        <p class="lede">The playground is a free web app for trying the Decisions API without writing code. You add an input, build your questions, press one button and see the answers as cards. It works with both Decision 1 and Decision 2.</p>
       </div>
 
       <div class="split top mt-l" style="gap:32px">
         <div class="tour">
           <div class="tstep"><span class="num">1</span><div><h4>Add your input</h4><p>In the <span class="ui">Input &amp; media</span> tab, paste text, upload files, or both. Images, audio, video and PDFs all work. For images and video you can choose a <span class="ui">resolution</span>: more detail uses more tokens.</p></div></div>
           <div class="tstep"><span class="num">2</span><div><h4>Write your questions</h4><p>In <span class="ui">Decision questions</span>, give each question a short ID, pick its type, and write the instruction. Then describe what yes and no mean, list the options, or list the rubric levels from lowest to highest. <span class="ui">Templates</span> in the sidebar add a ready-made question of each type.</p></div></div>
-          <div class="tstep"><span class="num">3</span><div><h4>Run</h4><p>The <span class="ui">Run request</span> panel ticks each check green. Press <span class="ui">Run decisions</span> and every question goes to the model in one request.</p></div></div>
+          <div class="tstep"><span class="num">3</span><div><h4>Run</h4><p>The <span class="ui">Run request</span> panel ticks each check green. Pick <span class="ui">Decision 1</span> or <span class="ui">Decision 2</span>, then press <span class="ui">Run decisions</span>. Every question goes to that model in one request. Switch and run again to compare.</p></div></div>
           <div class="tstep"><span class="num">4</span><div><h4>Read the results</h4><p>The <span class="ui">Results</span> tab shows one card per question with its answer, confidence and probabilities, plus tokens used and response time. Open <span class="ui">Raw API response</span> or download the JSON to use it in code.</p></div></div>
+          <p class="note" data-v="2">The videos were recorded with Decision 1, so their numbers differ a little from the ones here.</p>
           <p class="note">New here? Press <b>Try an example</b> in the sidebar to load a support ticket with three ready questions.</p>
         </div>
         <div class="stack" style="gap:12px">
@@ -1652,7 +1740,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <p class="eyebrow">Using it · 3</p>
       <h2>Real examples</h2>
       <div class="prose">
-        <p class="lede">Fourteen questions we ran in the playground, with the model's actual answers. Filter by decision type or by input.</p>
+        <p class="lede">Fourteen questions we ran, with the actual answers from <span data-v="1"><code>gemini-decision-1</code></span><span data-v="2"><code>gemini-decision-2</code></span>. Filter by decision type or by input.</p>
       </div>
       <div class="filters mt-m">
         <div class="seg" role="group" aria-label="Filter by type">
@@ -1696,7 +1784,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <div class="dz-stats">
         <div><b>1</b><span>forward pass per request</span></div>
         <div><b>0</b><span>output tokens</span></div>
-        <div><b>50–100 ms</b><span>model compute, per Google</span></div>
+        <div data-v="1"><b>50–100 ms</b><span>model compute, per Google</span></div><div data-v="2"><b>120–170 ms</b><span>end to end, per Google</span></div>
         <div><b>1,000</b><span>questions on one input</span></div>
       </div>
       <nav class="dz-nav" id="dz-nav" aria-label="In the developer zone">
@@ -1737,8 +1825,8 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
               <li><span>"Built on Gemini's native multimodal architecture."</span></li>
               <li><span>It "scores your candidate options in a single forward pass", "without token-by-token decoding".</span></li>
               <li><span>"Every question runs against the shared input in one forward pass. Questions can't see each other."</span></li>
-              <li><span>Answers are "calibrated probabilities". Yes / No values are kept between 0.01 and 0.99.</span></li>
-              <li><span>50 to 100 ms of model compute, 150 to 250 ms end to end, nearly flat from 1 to 100 questions.</span></li>
+              <li><span>Answers are "calibrated probabilities". <span data-v="1">Yes / No values are kept between 0.01 and 0.99.</span><span data-v="2">Yes / No values use the full 0 to 1 range.</span></span></li>
+              <li data-v="1"><span>50 to 100 ms of model compute, 150 to 250 ms end to end, nearly flat from 1 to 100 questions.</span></li><li data-v="2"><span>120 to 170 ms end to end.</span></li>
             </ul>
           </div>
           <div class="listbox avoid"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 7l10 10M17 7 7 17"/></svg>Not published</h4>
@@ -1746,7 +1834,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
               <li><span>Model size and layer design.</span></li>
               <li><span>Training data and training method.</span></li>
               <li><span>Exactly how options are scored, and how calibration is done.</span></li>
-              <li><span>Benchmark scores in text form. They appear only in charts in Google's post.</span></li>
+              <li><span>Benchmark scores in text form. They appear only as images in Google's posts.</span></li>
             </ul>
           </div>
         </div>
@@ -1798,9 +1886,9 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
         </div>
 
         <div class="facts mt-m">
-          <div class="fact"><span class="big">50–100<small> ms</small></span><span class="what">Model compute</span><span class="why">Per Google.</span></div>
-          <div class="fact"><span class="big">150–250<small> ms</small></span><span class="what">End to end</span><span class="why">Per Google, nearly flat from 1 to 100 questions.</span></div>
-          <div class="fact"><span class="big">0.97–1.29<small> s</small></span><span class="what">In our playground</span><span class="why">Measured, including the network and the Streamlit app.</span></div>
+          <div class="fact" data-v="1"><span class="big">50–100<small> ms</small></span><span class="what">Model compute</span><span class="why">Per Google.</span></div><div class="fact" data-v="2"><span class="big">123<small> ms</small></span><span class="what">Time per task</span><span class="why">Measured by Artificial Analysis, via DataCamp. Decision 1 took 211 ms.</span></div>
+          <div class="fact" data-v="1"><span class="big">150–250<small> ms</small></span><span class="what">End to end</span><span class="why">Per Google, nearly flat from 1 to 100 questions.</span></div><div class="fact" data-v="2"><span class="big">120–170<small> ms</small></span><span class="what">End to end</span><span class="why">Per Google.</span></div>
+          <div class="fact" data-v="1"><span class="big">0.97–1.29<small> s</small></span><span class="what">In our playground</span><span class="why">Measured, including the network and the Streamlit app.</span></div><div class="fact" data-v="2"><span class="big">0.61<small> s</small></span><span class="what">In our own test</span><span class="why">Median of 12 short text calls, network included. Decision 1 took 0.62 s, so expect the network to hide the difference.</span></div>
         </div>
 
         <h3 class="sub-h">Many questions, one read</h3>
@@ -1839,7 +1927,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
               <tr><th>Work for one answer</th><td>Read the input, then one forward pass per output token</td><td class="hi">One forward pass that reads and scores together</td></tr>
               <tr><th>Output tokens</th><td>Grow with the answer, plus thinking tokens for reasoning models</td><td class="hi">Zero</td></tr>
               <tr><th>Time as answers get longer</th><td>Grows with every token</td><td class="hi">There is no answer text to grow</td></tr>
-              <tr><th>Time with more questions</th><td>Grows with more calls or longer outputs</td><td class="hi">Nearly flat from 1 to 100 questions, per Google</td></tr>
+              <tr><th>Time with more questions</th><td>Grows with more calls or longer outputs</td><td class="hi">Nearly flat from 1 to 100 questions, per Google (Decision 1)</td></tr>
               <tr><th>Input read per question</th><td>Again for each call, unless you cache it</td><td class="hi">Once per request</td></tr>
               <tr><th>Getting the answer</th><td>Parse text or JSON, and handle answers that are off your list</td><td class="hi">Fixed fields, always one of your options</td></tr>
               <tr><th>Probabilities</th><td>Not returned directly</td><td class="hi">For every option, calibrated</td></tr>
@@ -1878,10 +1966,11 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
           </div>
         </div>
 
-        <div class="callout mt-m"><b>The 0.99 ceiling.</b> Google's docs say Yes / No values are kept between 0.01 and 0.99. Our scam message came back at exactly 0.99, the ceiling. Read 0.99 as "as sure as the API will say", not as certainty.</div>
+        <div class="callout mt-m" data-v="1"><b>The 0.99 ceiling.</b> Google's docs say Yes / No values are kept between 0.01 and 0.99. Our scam message came back at exactly 0.99, the ceiling. Read 0.99 as "as sure as the API will say", not as certainty.</div>
+        <div class="callout mt-m" data-v="2"><b>No more 0.99 ceiling.</b> Decision 1 kept Yes / No values between 0.01 and 0.99. Decision 2 uses the full range, and our scam message came back at 0.9943. Remove any check in your code that expects the old limits, and still don't read 0.99 as certainty.</div>
 
         <h3 class="sub-h">What "calibrated" looks like</h3>
-        <p class="muted" style="max-width:68ch">A probability is only useful if it is honest. To check, group many answers by confidence and count how often each group was right. A calibrated model's dots sit on the dashed diagonal. The red lines show the gap, and their average is the calibration error. Google says its model has the lowest calibration error on its benchmarks.</p>
+        <p class="muted" style="max-width:68ch">A probability is only useful if it is honest. To check, group many answers by confidence and count how often each group was right. A calibrated model's dots sit on the dashed diagonal. The red lines show the gap, and their average is the calibration error. <span data-v="1">Google says its model has the lowest calibration error on its benchmarks.</span><span data-v="2">Google made its lowest-calibration-error claim for Decision 1. For Decision 2 it advises checking your thresholds again on your own labelled examples.</span></p>
         <div class="panel mt-m">
           <div class="panel-head">
             <span class="panel-title">Reliability chart</span>
@@ -1967,9 +2056,9 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
 
         <h3 class="sub-h">Rules to know</h3>
         <div class="rules">
-          <div class="rule"><b>type: "noul"</b><span>Criteria are optional: <code>true_description</code> and <code>false_description</code>. Returns <code>noul</code>, the chance of yes, kept between 0.01 and 0.99.</span></div>
+          <div class="rule"><b>type: "noul"</b><span>Criteria are optional: <code>true_description</code> and <code>false_description</code>. Returns <code>noul</code>, the chance of yes, <span data-v="1">kept between 0.01 and 0.99</span><span data-v="2">anywhere from 0 to 1</span>.</span></div>
           <div class="rule"><b>type: "choice"</b><span>Criteria are an object of 2 to 255 options, each <code>key: description</code>. Returns <code>choice</code> and <code>probabilities</code>.</span></div>
-          <div class="rule"><b>type: "score"</b><span>Criteria are a list of 2 to 255 levels, lowest first, numbered from 0. Returns <code>score</code>, <code>probabilities</code> and a <code>legend</code>.</span></div>
+          <div class="rule"><b>type: "score"</b><span>Criteria are a list of 2 to 255 levels, lowest first, numbered from 0. Returns <code>score</code>, <code>probabilities</code> and a <code>legend</code>.<span data-v="1"></span><span data-v="2"> Its <code>confidence</code> is spread-aware, not the top probability.</span></span></div>
           <div class="rule"><b>input blocks</b><span><code>text</code>, <code>image</code>, <code>audio</code>, <code>video</code> or <code>document</code> (PDF). Files are base64 with a <code>mime_type</code>.</span></div>
           <div class="rule"><b>resolution</b><span>For image and video blocks: <code>low</code>, <code>medium</code>, <code>high</code> or <code>ultra_high</code>.</span></div>
           <div class="rule"><b>no context caching</b><span>Google's docs say repeated input across requests counts in full. Put every question about one input in the same request.</span></div>
@@ -2003,8 +2092,9 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
       <footer class="sources">
         <p><b style="color:var(--fg)">Sources and credits</b></p>
         <ul>
-          <li>Model facts and prices: <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" target="_blank" rel="noopener">Google, "Gemini Decisions API: Fast, calibrated multimodal decisions"</a>, November 11, 2026.</li>
-          <li>Every answer, probability, token count and response time in the examples comes from real <code>gemini-decision-1</code> runs in the playground, November 24–25, 2026. Response times measured in the playground include the network and the app.</li>
+          <li>Model facts and prices: <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" target="_blank" rel="noopener">Google, "Gemini Decisions API: Fast, calibrated multimodal decisions"</a>, November 11, 2026, and <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">"Gemini Decision 2: A frontier decision model"</a>, December 15, 2026.</li>
+          <li>Decision 1 and 2 differences and migration advice: Google's <a href="https://aistudio.google.com/docs/decisions" target="_blank" rel="noopener">Decisions documentation</a> and <a href="https://aistudio.google.com/docs/models/gemini-decision-2" target="_blank" rel="noopener">Decision 2 model page</a>. Benchmark percentages, Decision 1's index score and the Artificial Analysis timings: <a href="https://www.datacamp.com/blog/gemini-decision-2" target="_blank" rel="noopener">DataCamp</a>.</li>
+          <li>Every answer, probability, token count and response time in the examples comes from real runs: <code>gemini-decision-1</code> in the playground on November 24–25, 2026, and <code>gemini-decision-2</code> through the same API with the same questions on December 26, 2026. Response times measured in the playground include the network and the app.</li>
           <li>Architecture facts: Google's launch post and the <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">Decisions API documentation</a>. Steps marked Simplified in the developer zone are our explanation of how transformer models usually work, not Google's specification.</li>
           <li>The name "System 1 models": <a href="https://arxiv.org/pdf/2610.33775" target="_blank" rel="noopener">The Hitchhiker's Guide to System 1 Models: Fast Decision-Making Beyond LLMs</a> (arXiv).</li>
           <li>Market figures: OpenRouter's decision-model catalogue on 26 Dec 2026. Full sources on the <a href="market/">market comparison page</a>.</li>
@@ -2039,6 +2129,27 @@ const TYPE_LABEL = { noul: "Yes / No", choice: "Multiple choice", score: "Rubric
 const extIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ model switch ============
+   M is the model the guide shows. pick(a, b) returns the Decision 1 or Decision 2 value.
+   Anything drawn by script registers with onModel() so it redraws when the reader switches. */
+let M = document.documentElement.dataset.model === "1" ? 1 : 2;
+const pick = (a, b) => (M === 1 ? a : b);
+const modelId = () => "gemini-decision-" + M;
+const modelHooks = [];
+const onModel = fn => modelHooks.push(fn);
+const markModel = () => $$("[data-model-set]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.modelSet === M)));
+$$("[data-model-set]").forEach(b => b.addEventListener("click", () => {
+  if (+b.dataset.modelSet === M) return;
+  const top = b.getBoundingClientRect().top;
+  M = +b.dataset.modelSet;
+  document.documentElement.dataset.model = M;
+  try { localStorage.setItem("gdg-model", M); } catch (e) {}
+  markModel();
+  modelHooks.forEach(fn => fn());
+  if (!b.closest(".rail, .topbar")) window.scrollBy({ top: b.getBoundingClientRect().top - top, behavior: "instant" });
+}));
+markModel();
 
 /* ============ theme toggle ============ */
 (function theme() {
@@ -2086,10 +2197,13 @@ document.addEventListener("click", e => {
 /* playground links */
 (function appLinks() {
   const note = $("#app-note");
+  const setLinks = () => { if (APP_URL) $$("[data-app-link]").forEach(a => (a.href = APP_URL + "?model=" + modelId())); };
+  onModel(setLinks);
   $$("[data-app-link]").forEach(a => {
-    if (APP_URL) { a.href = APP_URL; a.target = "_blank"; a.rel = "noopener"; }
+    if (APP_URL) { a.target = "_blank"; a.rel = "noopener"; }
     else if (a.closest(".trybar")) { a.setAttribute("aria-disabled", "true"); a.addEventListener("click", e => e.preventDefault()); }
   });
+  setLinks();
   if (note) note.textContent = APP_URL ? "Free to use, no sign-in needed." : "The public link is coming soon.";
 })();
 
@@ -2124,7 +2238,7 @@ function resultCard(a) {
     body += `<div><div class="scale"><span class="pin" style="left:${(a.score / n * 100).toFixed(1)}%"></span></div><div class="scale-ticks">${a.levels.map((_, i) => `<span>${i}</span>`).join("")}</div></div>`;
     body += confBlock(a.conf) + probRows(a.levels.map((l, i) => [i + " · " + l.split(":")[0], a.probs[i], i === top]).reverse());
   }
-  const kp = a.kpi ? `<div class="kpis"><span><b>${a.kpi[0]}</b> tokens</span><span><b>${a.kpi[1]}</b> response time</span></div>` : "";
+  const kp = a.kpi ? `<div class="kpis"><span><b>${a.kpi[0]}</b> tokens</span>${a.kpi[1] ? `<span><b>${a.kpi[1]}</b> response time</span>` : ""}</div>` : "";
   return `<div class="rcard"><div class="rcard-head"><span class="k">${esc(a.key)}</span><span class="chip ${a.type}">${TYPE_LABEL[a.type]}</span></div>
     <p class="instr">${esc(a.instr)}</p>${body}${kp}</div>`;
 }
@@ -2157,8 +2271,16 @@ const HERO = {
     foot: "<span><b>532</b> image tokens</span><span><b>301</b> text tokens</span><span><b>0</b> output tokens</span>",
   },
 };
+/* Decision 2's values for the same requests. The picks are the same, so only numbers change. */
+const HERO_2 = {"scam": {"is_scam": {"conf": 0.9943}, "message_type": {"conf": 0.9776}, "risk_level": {"conf": 0.8117, "val": "2.83"}}, "burger": {"is_vegetarian": {"conf": 0.9656}, "meal_style": {"conf": 0.9311}, "healthiness": {"conf": 0.6197, "val": "0.61"}}};
+let heroKey = "scam";
 function renderHero(which) {
-  const h = HERO[which];
+  heroKey = which;
+  const h = { ...HERO[which] };
+  if (M === 2) {
+    h.answers = h.answers.map(a => ({ ...a, ...HERO_2[which][a.key] }));
+    h.foot = h.foot.replace("<b>341</b>", "<b>323</b>").replace("<b>301</b>", "<b>274</b>");
+  }
   const rows = h.answers.map(a => {
     const b = band(a.conf);
     return `<div class="ans">
@@ -2176,6 +2298,7 @@ $$("[data-hero]").forEach(b => b.addEventListener("click", () => {
   renderHero(b.dataset.hero);
 }));
 renderHero("scam");
+onModel(() => renderHero(heroKey));
 
 /* ============ writer vs decision ============ */
 const GEN_REPLY = $("#gen-text").textContent;
@@ -2206,11 +2329,11 @@ const P = (part, html) => `<span class="part" data-part="${part}">${html}</span>
 const K = s => `<span class="c-k">"${s}"</span>`;
 const S = s => `<span class="c-s">"${s}"</span>`;
 const N = s => `<span class="c-n">${s}</span>`;
-const ANAT = {
+const buildAnat = () => ({
   req: {
     code:
 `{
-  ${P("model", `${K("model")}: ${S("gemini-decision-1")}`)},
+  ${P("model", `${K("model")}: ${S(modelId())}`)},
   ${P("input", `${K("input")}: [
     ${P("block", `{ ${K("type")}: ${S("text")},
       ${K("text")}: ${S("Hi! Your parcel could not be delivered…")} }`)}
@@ -2252,21 +2375,21 @@ const ANAT = {
   ${P("answers", `${K("answers")}: {
     ${P("key", K("is_scam"))}: {
       ${P("type", `${K("type")}: ${S("noul")}`)},
-      ${P("value", `${K("noul")}: ${N("0.99")}`)},
-      ${P("confidence", `${K("confidence")}: ${N("0.99")}`)}
+      ${P("value", `${K("noul")}: ${N(pick("0.99", "0.9943"))}`)},
+      ${P("confidence", `${K("confidence")}: ${N(pick("0.99", "0.9943"))}`)}
     },
     ${P("key", K("message_type"))}: {
       ${P("type", `${K("type")}: ${S("choice")}`)},
       ${P("value", `${K("choice")}: ${S("delivery")}`)},
-      ${P("confidence", `${K("confidence")}: ${N("0.9964")}`)},
+      ${P("confidence", `${K("confidence")}: ${N(pick("0.9964", "0.9776"))}`)},
       ${P("probabilities", `${K("probabilities")}: {
-        ${K("delivery")}: ${N("0.9964")}, ${K("promotion")}: ${N("0.0019")},
-        ${K("bank")}: ${N("0.0014")}, ${K("friend")}: ${N("0.0003")}
+        ${K("delivery")}: ${N(pick("0.9964", "0.9776"))}, ${K("promotion")}: ${N(pick("0.0019", "0.0075"))},
+        ${K("bank")}: ${N(pick("0.0014", "0.0111"))}, ${K("friend")}: ${N(pick("0.0003", "0.0038"))}
       }`)}
     }
   }`)},
   ${P("usage", `${K("usage")}: {
-    ${K("input_tokens_by_modality")}: [{ ${K("modality")}: ${S("text")}, ${K("tokens")}: ${N("341")} }],
+    ${K("input_tokens_by_modality")}: [{ ${K("modality")}: ${S("text")}, ${K("tokens")}: ${N(pick("341", "323"))} }],
     ${K("total_output_tokens")}: ${N("0")}
   }`)}
 }`,
@@ -2275,14 +2398,16 @@ const ANAT = {
       ["key", "question ID", "The same IDs you sent, so your code can find each answer."],
       ["type", "type", "Echoes the question's type."],
       ["value", "noul / choice / score", "The decision itself: chance of yes, the picked option, or the score."],
-      ["confidence", "confidence", "The probability of the picked answer, from 0 to 1."],
+      ["confidence", "confidence", pick("The probability of the picked answer, from 0 to 1.", "How sure the model is, from 0 to 1. For Yes / No and choice it is the picked answer's probability. For score it also reflects the spread.")],
       ["probabilities", "probabilities", "A probability for every option or level. They add up to 1."],
       ["usage", "usage", "Tokens counted per kind of input. Output is always 0."],
     ],
   },
-};
+});
+let anatMode = "req";
 function renderAnat(mode) {
-  const a = ANAT[mode];
+  anatMode = mode;
+  const a = buildAnat()[mode];
   $("#anat-code").innerHTML = a.code;
   $("#anat-list").innerHTML = a.parts.map(([p, nm, ds], i) =>
     `<li><button type="button" data-p="${p}" class="${i === 0 ? "on" : ""}"><span class="nm"><span class="sw"></span>${nm}</span><span class="ds">${ds}</span></button></li>`).join("");
@@ -2298,6 +2423,7 @@ $$("[data-anat]").forEach(b => b.addEventListener("click", () => {
   renderAnat(b.dataset.anat);
 }));
 renderAnat("req");
+onModel(() => renderAnat(anatMode));
 
 /* ============ cost calculator ============ */
 function calc() {
@@ -2313,7 +2439,17 @@ $$("[data-tok]").forEach(b => b.addEventListener("click", () => {
 }));
 $("#calc-tokens").addEventListener("input", () => { $$("[data-tok]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tok === $("#calc-tokens").value))); calc(); });
 $("#calc-requests").addEventListener("input", calc);
-calc();
+function calcModel() {
+  $$("[data-toks]").forEach(b => {
+    const v = b.dataset.toks.split(",")[M - 1];
+    b.textContent = b.textContent.replace(/\d+(?= tokens)/, v);
+    b.dataset.tok = v;
+    if (b.getAttribute("aria-pressed") === "true") $("#calc-tokens").value = v;
+  });
+  calc();
+}
+calcModel();
+onModel(calcModel);
 
 /* ============ type explorer ============ */
 const TYPES = {
@@ -2350,7 +2486,10 @@ const TYPES = {
       probs: [0.006, 0.141, 0.748, 0.100, 0.005], score: 1.96, conf: 0.748, kpi: ["160", "0.97 s"] },
   },
 };
+const TYPES_2 = {"noul": {"yes": 0.9874, "conf": 0.9874, "kpi": ["120"]}, "choice": {"probs": {"wait_time": 0.7058, "staff": 0.2652, "food": 0.019, "price": 0.01}, "conf": 0.7058, "kpi": ["137"]}, "score": {"probs": [0.0012, 0.0539, 0.8553, 0.0891, 0.0005], "score": 2.034, "conf": 0.9129, "kpi": ["165"]}};
+let typeKey = "noul";
 function renderType(t) {
+  typeKey = t;
   const d = TYPES[t];
   $("#type-api-name").innerHTML = `API name: <code>${d.api}</code>`;
   $("#type-panel").innerHTML = `
@@ -2367,7 +2506,7 @@ function renderType(t) {
     </div>
     <div class="tp-right">
       <div class="ctx"><div class="input-label">Input · text</div>${esc(d.ctx)}</div>
-      ${resultCard(d.card)}
+      ${resultCard(M === 1 ? d.card : { ...d.card, ...TYPES_2[t] })}
     </div>`;
   growBars($("#type-panel"));
 }
@@ -2376,6 +2515,7 @@ $$("[data-type]").forEach(b => b.addEventListener("click", () => {
   renderType(b.dataset.type);
 }));
 renderType("noul");
+onModel(() => renderType(typeKey));
 
 /* ============ type picker ============ */
 const W2 = {
@@ -2434,10 +2574,10 @@ $("#wiz-reset").addEventListener("click", wizReset);
 
 /* ============ score lab ============ */
 const LEVELS = ["Very unhappy", "Unhappy", "Neutral", "Happy", "Very happy"];
-const REAL = [0.6, 14.1, 74.8, 10.0, 0.5];
+const realScore = () => pick([0.6, 14.1, 74.8, 10.0, 0.5], [0.12, 5.39, 85.53, 8.91, 0.05]);
 $("#score-sliders").innerHTML = LEVELS.map((l, i) => `
   <div class="slider"><label class="lv" for="sl-${i}"><span class="n">${i}</span><span class="t">${l}</span></label>
-  <input type="range" id="sl-${i}" min="0" max="100" step="0.1" value="${REAL[i]}"><output id="so-${i}" for="sl-${i}">${REAL[i].toFixed(1)}%</output></div>`).join("");
+  <input type="range" id="sl-${i}" min="0" max="100" step="0.01" value="${realScore()[i]}"><output id="so-${i}" for="sl-${i}">${realScore()[i].toFixed(1)}%</output></div>`).join("");
 function score() {
   const raw = LEVELS.map((_, i) => +$("#sl-" + i).value);
   const sum = raw.reduce((a, b) => a + b, 0) || 1;
@@ -2451,7 +2591,9 @@ function score() {
   $("#score-math").innerHTML = p.map((v, i) => `${i} × ${(v * 100).toFixed(1)}%`).join(" + ") + ` = <b>${s.toFixed(2)}</b>`;
 }
 $$("#score-sliders input").forEach(r => r.addEventListener("input", score));
-$("#score-reset").addEventListener("click", () => { REAL.forEach((v, i) => ($("#sl-" + i).value = v)); score(); });
+const scoreReset = () => { realScore().forEach((v, i) => ($("#sl-" + i).value = v)); score(); };
+$("#score-reset").addEventListener("click", scoreReset);
+onModel(scoreReset);
 score();
 
 /* ============ confidence lab ============ */
@@ -2472,7 +2614,17 @@ function conf() {
 }
 $("#conf-slider").addEventListener("input", conf);
 $$("[data-conf]").forEach(b => b.addEventListener("click", () => { $("#conf-slider").value = b.dataset.conf; conf(); }));
-conf();
+function confModel() {
+  $$("[data-confs]").forEach((b, i) => {
+    const v = b.dataset.confs.split(",")[M - 1];
+    b.textContent = b.textContent.replace(/[\d.]+(?=%)/, v);
+    b.dataset.conf = v;
+    if (i === 0) $("#conf-slider").value = v;
+  });
+  conf();
+}
+confModel();
+onModel(confModel);
 
 /* ============ playground videos ============ */
 $("#pg-videos").innerHTML = ["noul", "choice", "score"].map(k => videoCard(VIDEOS[k])).join("");
@@ -2494,7 +2646,26 @@ const EXAMPLES = [
   { type: "score", input: "text", text: "hi app not work again pls fix asap", key: "quality", q: "Rate the overall quality of the input.", v: "0.51 / 3", cls: "sc", c: "Poor · 54.7%", detail: ["Playground template", "Levels: Poor, Fair, Good, Excellent"] },
   { type: "score", input: "photo", img: "img/rainy.jpg", alt: "A clear umbrella in the rain", text: "A street photo with a clear umbrella", key: "picnic_weather", q: "How good is this weather for a picnic?", v: "0.33 / 3", cls: "sc", c: "Terrible · 71.9%", detail: ["Levels: Terrible, Poor, Okay, Great"] },
 ];
-function exCard(e) {
+/* Decision 2 answers to the same questions, laid over the Decision 1 entries above. */
+const EXAMPLES_2 = {
+  is_scam: {"c": "99.4% confidence"},
+  message_type: {"c": "97.8% · bank 1.1%", "detail": ["delivery 97.8%", "bank 1.1%", "promotion 0.8%", "friend 0.4%"]},
+  risk_level: {"v": "2.83 / 3", "c": "Dangerous · 81.2% confidence", "detail": ["0 Safe 0.1%", "1 Low risk 0.4%", "2 Suspicious 15.5%", "3 Dangerous 83.9%"]},
+  is_vegetarian: {"c": "Chance of yes 3.4%", "detail": ["YES when: no meat or fish anywhere in the meal", "NO when: the meal contains meat or fish", "Confidence 96.6%"]},
+  meal_style: {"c": "93.1% · fine_dining 3.3%", "detail": ["fast_food 93.1%", "fine_dining 3.3%", "home_cooked 2.4%", "healthy_bowl 1.2%"]},
+  healthiness: {"v": "0.61 / 3", "c": "Very unhealthy · 62.0% confidence", "detail": ["0 Very unhealthy 46.6%", "1 Unhealthy 46.1%", "2 Balanced 6.9%", "3 Very healthy 0.5%"]},
+  needs_reply_today: {"c": "98.7% confidence", "detail": ["YES when: it asks a question or has a deadline within a day", "NO when: it is only for information, with no action needed", "120 tokens"]},
+  meets_policy: {"c": "99.1% confidence"},
+  main_complaint: {"c": "70.6% · staff 26.5%", "detail": ["wait_time 70.6%", "staff 26.5%", "food 1.9%", "price 1.0%"]},
+  category: {"c": "98.0% · account 0.7%", "detail": ["billing 98.0%", "account 0.7%", "technical 0.7%", "other 0.6%"]},
+  weather: {"c": "93.1% · cloudy 4.7%", "detail": ["rainy 93.1%", "cloudy 4.7%", "snowy 1.4%", "sunny 0.9%"]},
+  satisfaction: {"v": "2.03 / 4", "c": "Neutral · 91.3% confidence", "detail": ["0 Very unhappy 0.1%", "1 Unhappy 5.4%", "2 Neutral 85.5%", "3 Happy 8.9%", "4 Very happy 0.1%"]},
+  quality: {"v": "0.51 / 3", "c": "Poor · 64.9% confidence", "detail": ["0 Poor 51.8%", "1 Fair 45.8%", "2 Good 2.2%", "3 Excellent 0.2%"]},
+  picnic_weather: {"v": "0.31 / 3", "c": "Terrible · 70.7% confidence", "detail": ["0 Terrible 70.2%", "1 Poor 28.5%", "2 Okay 1.2%", "3 Great 0.1%"]},
+};
+const shown = e => (M === 1 ? e : { ...e, ...EXAMPLES_2[e.key] });
+function exCard(raw) {
+  const e = shown(raw);
   return `<article class="ex">
       <div class="ex-head"><span class="chip ${e.type}">${TYPE_LABEL[e.type]}</span><span class="chip plain">${e.input === "photo" ? "Photo" : "Text"}</span></div>
       ${e.img ? `<div class="ex-in ph"><img src="${e.img}" alt="${esc(e.alt)}" loading="lazy"><span>${esc(e.text)}</span></div>` : `<p class="ex-in">"${esc(e.text)}"</p>`}
@@ -2512,11 +2683,20 @@ function renderGallery() {
 $$("[data-ft]").forEach(b => b.addEventListener("click", () => { fType = b.dataset.ft; $$("[data-ft]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderGallery(); }));
 $$("[data-fi]").forEach(b => b.addEventListener("click", () => { fInput = b.dataset.fi; $$("[data-fi]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderGallery(); }));
 renderGallery();
-$$("[data-mini]").forEach(box => {
+const renderMinis = () => $$("[data-mini]").forEach(box => {
   const t = box.dataset.mini;
   box.innerHTML = EXAMPLES.filter(e => e.type === t).slice(0, 4).map(exCard).join("") +
     `<a class="btn btn-ghost btn-sm" href="#examples" style="justify-self:start;align-self:start">All real examples</a>`;
 });
+renderMinis();
+onModel(() => { renderGallery(); renderMinis(); });
+
+/* Decision 1 vs 2, straight from the two sets of answers above */
+$("#cmp-body").innerHTML = EXAMPLES.map(e => {
+  const two = { ...e, ...EXAMPLES_2[e.key] };
+  const cell = x => `<td class="num"><b>${esc(x.v)}</b><span class="sub">${esc(x.c)}</span></td>`;
+  return `<tr><td>${esc(e.q)} <span class="chip ${e.type}">${TYPE_LABEL[e.type]}</span></td>${cell(e)}${cell(two)}</tr>`;
+}).join("");
 
 /* ============ code samples ============ */
 const hlPy = src => esc(src)
@@ -2659,17 +2839,67 @@ result = client.decisions.create(
 }
 ` },
 };
+const JSON_2 = `{
+  "answers": {
+    "is_scam": {
+      "type": "noul",
+      "noul": 0.9942988251091242,
+      "confidence": 0.9942988251091242
+    },
+    "message_type": {
+      "type": "choice",
+      "choice": "delivery",
+      "confidence": 0.9775928848971946,
+      "probabilities": {
+        "delivery": 0.9775928848971946,
+        "bank": 0.01110098010183286,
+        "promotion": 0.007523687306519894,
+        "friend": 0.0037824476944526854
+      }
+    },
+    "risk_level": {
+      "type": "score",
+      "score": 2.831659863354897,
+      "confidence": 0.8117228526833341,
+      "probabilities": {
+        "0": 0.0013379737143941147,
+        "1": 0.004488864672031248,
+        "2": 0.15534848615785807,
+        "3": 0.8388246754557167
+      },
+      "legend": {
+        "0": "Safe: nothing suspicious",
+        "1": "Low risk: a little unusual",
+        "2": "Suspicious: several warning signs",
+        "3": "Dangerous: clear signs of fraud"
+      }
+    }
+  },
+  "usage": {
+    "input_tokens_by_modality": [
+      { "modality": "text", "tokens": 323 }
+    ],
+    "total_input_tokens": 323,
+    "total_output_tokens": 0,
+    "total_tokens": 323
+  }
+}
+`;
+/* The samples above are written for Decision 1. For Decision 2 only the model ID and the printed values change. */
+const codeSrc = k => M === 1 ? CODE[k].src : k === "json" ? JSON_2 : CODE[k].src
+  .replace(/gemini-decision-1/g, "gemini-decision-2").replace("# 0.99\n", "# 0.994...\n").replace("# 2.899...", "# 2.831...");
 let codeKey = "py";
 function renderCode(k) {
   codeKey = k;
   const c = CODE[k];
-  $("#code-view").innerHTML = c.lang === "json" ? hlJson(c.src) : hlPy(c.src);
+  $("#code-view").innerHTML = c.lang === "json" ? hlJson(codeSrc(k)) : hlPy(codeSrc(k));
 }
 $$("[data-code]").forEach(b => b.addEventListener("click", () => {
   $$("[data-code]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
   renderCode(b.dataset.code);
 }));
 renderCode("py");
+onModel(() => renderCode(codeKey));
 $("#copy-btn").addEventListener("click", () => {
   const label = $("#copy-btn span");
   const done = msg => { label.textContent = msg; setTimeout(() => (label.textContent = "Copy"), 1600); };
@@ -2678,7 +2908,7 @@ $("#copy-btn").addEventListener("click", () => {
     const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
     done("Selected, press Ctrl+C");
   };
-  try { navigator.clipboard.writeText(CODE[codeKey].src).then(() => done("Copied"), fallback); }
+  try { navigator.clipboard.writeText(codeSrc(codeKey)).then(() => done("Copied"), fallback); }
   catch (e) { fallback(); }
 });
 
@@ -2687,7 +2917,8 @@ const TERMS = [
   ["Decision model", "", "An AI model that chooses from answers you provide and says how likely each one is, instead of writing new text."],
   ["Closed-set decision", "", "A question whose possible answers are fixed in advance, such as yes or no, or a list of categories."],
   ["Gemini Decisions API", "", "Google's service for decision questions. One request holds one shared input and up to 1,000 questions."],
-  ["gemini-decision-1", "model", "The model behind the Decisions API, released November 11, 2026."],
+  ["gemini-decision-1", "model", "The first model behind the Decisions API, released November 11, 2026."],
+  ["gemini-decision-2", "model", "The second model, released December 15, 2026. Same request and price, with a full 0 to 1 range for Yes / No and spread-aware confidence for rubric scores."],
   ["Input", "input", "What the model looks at: text plus any images, audio, video or PDF files. Every question in the request shares it."],
   ["Input block", "", "One piece of the input. A text block holds text. A file block holds base64 data and a mime_type."],
   ["Modality", "modality", "The kind of content: text, image, audio, video or document. Token usage is reported per modality."],
@@ -2708,7 +2939,8 @@ const TERMS = [
   ["Legend", "legend", "In a score answer, the map from level numbers back to your level text."],
   ["Score", "score", "The average of the level numbers, weighted by their probabilities. It can fall between levels, such as 1.96."],
   ["Probabilities", "probabilities", "How likely the model thinks each possible answer is. They add up to 1, which is 100%."],
-  ["Confidence", "confidence", "The probability of the answer the model picked, from 0 to 1. The playground labels 80% and up High, 50 to 80% Moderate, and below 50% Low."],
+  ["Confidence", "confidence", "How sure the model is, from 0 to 1. It is the picked answer's probability, except for Decision 2 rubric scores, which use spread-aware confidence. The playground labels 80% and up High, 50 to 80% Moderate, and below 50% Low."],
+  ["Spread-aware confidence", "", "How Decision 2 rates confidence for a rubric score. It is higher when the probability sits on one level or its neighbours, and lower when distant levels compete."],
   ["Calibration", "", "How well confidence matches reality. A calibrated model that says 80% is right about 80% of the time."],
   ["Single forward pass", "", "The model reads the input once and scores every option together, instead of writing an answer one word at a time. This is why it is fast."],
   ["Forward pass", "", "One run of the input through the whole network, from the first layer to the last. A decision model needs one per request. A generative model needs one for every token it writes."],
@@ -2720,7 +2952,7 @@ const TERMS = [
   ["System 1 and System 2", "", "Fast, automatic judgement and slow, step-by-step reasoning, from Daniel Kahneman's Thinking, Fast and Slow. Decision models work like System 1."],
   ["Token", "", "A small unit of input the model reads, roughly a short word or part of an image. Pricing is per million input tokens."],
   ["Usage", "usage", "The token count in each response: input tokens per modality, and output tokens, which are always 0."],
-  ["Latency", "", "The time from sending a request to getting the answer. Google quotes 150 to 250 ms. The playground shows its own measured time, which includes the network."],
+  ["Latency", "", "The time from sending a request to getting the answer. Google quotes 150 to 250 ms for Decision 1 and 120 to 170 ms for Decision 2. The playground shows its own measured time, which includes the network."],
 ];
 function renderGloss() {
   const q = $("#gloss-q").value.trim().toLowerCase();
@@ -2744,7 +2976,8 @@ renderGloss();
 /* ============ developer zone: inside one request ============ */
 const SCAM_TOKENS = ["Hi", "!", "Your", "parcel", "could", "not", "be", "deliver", "ed", "because", "of", "an", "unpaid", "customs", "fee", "of", "$", "1", ".", "99", ".", "Pay", "within", "12", "hours", "…"];
 const PATCH_COLORS = ["var(--t-score)", "var(--bad)", "var(--mid)", "var(--good)", "var(--t-noul)", "var(--t-choice)"];
-const RAW = [["delivery", 7.9], ["promotion", 1.7], ["bank", 1.4], ["friend", -0.2]];
+const rawScores = () => pick([["delivery", 7.9], ["promotion", 1.7], ["bank", 1.4], ["friend", -0.2]], [["delivery", 6.0], ["bank", 1.5], ["promotion", 1.1], ["friend", 0.4]]);
+let RAW = rawScores();
 const PIPE = [
   { t: "Input arrives", tag: "ok",
     d: "The request carries your input as blocks. Here it is one text message. Images, audio, video and PDFs arrive the same way, each as a block with its data and type.",
@@ -2782,8 +3015,8 @@ const PIPE = [
   { t: "Scores become probabilities", tag: "ok",
     d: "The scores are turned into calibrated probabilities that add up to 1. The API returns the pick, its confidence and every probability. These are the real numbers for message_type.",
     v: () => `<div class="input-label">message_type · real response</div>
-      ${probRows([["delivery", 0.9964, true], ["promotion", 0.0019, false], ["bank", 0.0014, false], ["friend", 0.0003, false]])}
-      <div class="json-mini">"choice": "delivery", "confidence": 0.9964</div>` },
+      ${probRows(pick([["delivery", 0.9964, true], ["promotion", 0.0019, false], ["bank", 0.0014, false], ["friend", 0.0003, false]], [["delivery", 0.9776, true], ["bank", 0.0111, false], ["promotion", 0.0075, false], ["friend", 0.0038, false]]))}
+      <div class="json-mini">"choice": "delivery", "confidence": ${pick("0.9964", "0.9776")}</div>` },
 ];
 let pipeI = 0, pipeTimer = null;
 $("#pipe-rail").innerHTML = PIPE.map((s, k) => `<li><button type="button" data-pipe="${k}"><span class="n">Step ${k + 1}</span><span class="t">${s.t}</span><span class="bar"><i></i></span></button></li>`).join("");
@@ -2811,6 +3044,7 @@ $("#pipe-play").addEventListener("click", () => {
   pipeTimer = setInterval(() => { if (pipeI >= PIPE.length - 1) { stopPipe(); return; } showPipe(pipeI + 1); }, 3600);
 });
 showPipe(0);
+onModel(() => { RAW = rawScores(); showPipe(pipeI); });
 
 /* ============ developer zone: forward pass race ============ */
 const RACE_WORDS = "Yes. This message looks like a scam. It asks for a small customs fee, gives you only 12 hours and links to a site that is not the courier's own. Do not click the link. Contact the courier through its official website instead, and delete the message.".split(" ");
@@ -2880,9 +3114,10 @@ $("#share-q").addEventListener("input", share);
 share();
 
 /* ============ developer zone: softmax lab ============ */
-$("#sm-sliders").innerHTML = RAW.map(([k, s], i) => `
+const drawSoftmax = () => { $("#sm-sliders").innerHTML = RAW.map(([k, s], i) => `
   <div class="slider"><label class="lv" for="sm-${i}"><span class="t mono">${k}</span></label>
-  <input type="range" id="sm-${i}" min="-2" max="10" step="0.1" value="${s}"><output id="smo-${i}" for="sm-${i}">${s.toFixed(1)}</output></div>`).join("");
+  <input type="range" id="sm-${i}" min="-2" max="10" step="0.1" value="${s}"><output id="smo-${i}" for="sm-${i}">${s.toFixed(1)}</output></div>`).join(""); };
+drawSoftmax();
 function softmax() {
   const s = RAW.map((_, i) => +$("#sm-" + i).value);
   const m = Math.max(...s);
@@ -2898,7 +3133,8 @@ function softmax() {
   $$("#sm-probs .fill[data-w]").forEach(f => (f.style.width = f.dataset.w + "%"));
   $("#sm-formula").innerHTML = `p(${RAW[top][0]}) = e<sup>${s[top].toFixed(1)}</sup> ÷ (${s.map(v => `e<sup>${v.toFixed(1)}</sup>`).join(" + ")}) = <b>${pct(p[top])}</b>`;
 }
-$$("#sm-sliders input").forEach(r => r.addEventListener("input", softmax));
+$("#sm-sliders").addEventListener("input", softmax);
+onModel(() => { drawSoftmax(); softmax(); });
 $("#sm-reset").addEventListener("click", () => { RAW.forEach(([, s], i) => ($("#sm-" + i).value = s)); softmax(); });
 softmax();
 

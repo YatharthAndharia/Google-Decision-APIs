@@ -34,7 +34,23 @@ def setting(name, default=None):
 
 
 API_KEY = setting("GEMINI_API_KEY")
-MODEL = "gemini-decision-1"
+
+# Both models take the same request, so switching only changes the model ID.
+MODELS = {
+    "gemini-decision-1": {
+        "label": "Decision 1",
+        "note": "Original. Yes / No stays between 1% and 99%, and rubric confidence "
+                "is the top level's probability.",
+    },
+    "gemini-decision-2": {
+        "label": "Decision 2",
+        "note": "Latest. Yes / No uses the full 0–100% range, and rubric confidence "
+                "reflects how spread out the levels are.",
+    },
+}
+DEFAULT_MODEL = setting("DEFAULT_MODEL", "gemini-decision-2")
+if DEFAULT_MODEL not in MODELS:
+    DEFAULT_MODEL = "gemini-decision-2"
 
 # ---- Public-deployment guardrails (override any of these in Streamlit secrets) ----
 MAX_RUNS_PER_SESSION = int(setting("MAX_RUNS_PER_SESSION", 10))
@@ -381,6 +397,9 @@ _default("uploader_version", 0)
 _default("run_count", 0)
 _default("last_run_at", 0.0)
 _default("guide_type", "choice")
+# The guide links here with ?model=… so the playground opens on the model being read about.
+_linked_model = st.query_params.get("model")
+_default("model", _linked_model if _linked_model in MODELS else DEFAULT_MODEL)
 
 
 @st.cache_resource
@@ -982,7 +1001,7 @@ st.html(
      and get calibrated answers with confidence scores, all in one request.</p>
   <div class="dp-chips">
     {key_chip}
-    <span class="dp-chip">Model&nbsp;<code>{esc(MODEL)}</code></span>
+    <span class="dp-chip">Model&nbsp;<code>{esc(ss.model)}</code></span>
     <span class="dp-chip">API&nbsp;<code>{esc(API_VERSION)}</code></span>
   </div>
   <div class="dp-links">
@@ -1337,6 +1356,18 @@ with side_col:
         ]
         st.html("".join(rows))
 
+        st.segmented_control(
+            "Model",
+            options=list(MODELS),
+            format_func=lambda m: MODELS[m]["label"],
+            key="model",
+            required=True,
+            width="stretch",
+            help="Both models accept the same input and questions. Probabilities differ, "
+                 "so re-check any thresholds when you switch.",
+        )
+        st.caption(MODELS[ss.model]["note"])
+
         has_visual = any(
             media_kind(get_mime_type(f.name)) in ("image", "video") for f in files_value
         )
@@ -1369,7 +1400,7 @@ with side_col:
         else:
             left = runs_left()
             st.caption(
-                f"Sends {len(questions_value)} question(s) to `{MODEL}` in one request. "
+                f"Sends {len(questions_value)} question(s) to `{ss.model}` in one request. "
                 + ("No run limits on your connection." if left is None else f"{left} run(s) left for now.")
             )
 
@@ -1390,14 +1421,14 @@ with side_col:
                     st.write(":material/inventory_2: Packaging input…")
                     api_input = build_input(text_value, files_value, ss.resolution)
 
-                    st.write(f":material/send: Calling `{MODEL}`…")
+                    st.write(f":material/send: Calling `{ss.model}`…")
                     client = genai.Client(
                         api_key=API_KEY,
                         http_options={"api_version": API_VERSION},
                     )
                     started = time.perf_counter()
                     result = client.decisions.create(
-                        model=MODEL,
+                        model=ss.model,
                         input=api_input,
                         questions=questions_value,
                     )
@@ -1408,6 +1439,7 @@ with side_col:
                 ss.last_response = result.model_dump(mode="json", exclude_none=True)
                 ss.last_request = questions_value
                 ss.last_meta = {
+                    "model": ss.model,
                     "latency": latency,
                     "timestamp": datetime.now().strftime("%H:%M:%S"),
                     "files": len(files_value),
@@ -1594,14 +1626,14 @@ with tab_results:
         with st.container(horizontal=True, vertical_alignment="bottom"):
             section(
                 "Decision results",
-                f"Completed at {meta.get('timestamp', '—')}",
+                f"{meta.get('model', '—')} · completed at {meta.get('timestamp', '—')}",
             )
             st.space("stretch")
             st.download_button(
                 "Download JSON",
                 icon=":material/download:",
                 data=json.dumps(response, indent=2, ensure_ascii=False),
-                file_name="decisions_response.json",
+                file_name=f"decisions_response_{meta.get('model', 'model')}.json",
                 mime="application/json",
             )
             if st.button("Clear", icon=":material/close:", type="tertiary"):
@@ -1609,6 +1641,13 @@ with tab_results:
                 ss.last_request = None
                 ss.last_meta = None
                 st.rerun()
+
+        if meta.get("model") in MODELS and meta["model"] != ss.model:
+            st.info(
+                f"These answers are from **{MODELS[meta['model']]['label']}**. "
+                f"Press **Run decisions** to ask **{MODELS[ss.model]['label']}** the same questions.",
+                icon=":material/swap_horiz:",
+            )
 
         usage = response.get("usage") or {}
         confidences = [
@@ -1704,6 +1743,6 @@ with tab_guides:
 
 st.space("medium")
 st.caption(
-    f"Gemini Decisions Playground · Powered by `{MODEL}` · API `{API_VERSION}` · "
+    f"Gemini Decisions Playground · Powered by `{ss.model}` · API `{API_VERSION}` · "
     f"[Read the guide]({GUIDE_URL}) · Built by [{AUTHOR_NAME}]({LINKEDIN_URL})"
 )
