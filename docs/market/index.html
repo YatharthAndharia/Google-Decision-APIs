@@ -981,7 +981,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; table-lay
         <p class="lede">In September there was one decision model on OpenRouter. By late December there were 46, from TypeSafe, Google, Microsoft, OpenAI, NVIDIA, Cloudflare and 16 more. At the same time, most of the old "train your own classifier" products were switched off. This page maps the whole field, compares every option on the same seven criteria, and helps you pick one.</p>
         <div class="bigstats">
           <div class="bigstat"><b>46</b><span>decision models on OpenRouter</span></div>
-          <div class="bigstat"><b>22</b><span>makers, Google the 16th to arrive</span></div>
+          <div class="bigstat"><b>22</b><span>makers, the big four among them</span></div>
           <div class="bigstat"><b>14</b><span>weeks since the first, on 18 Sep</span></div>
           <div class="bigstat"><b>$0.002</b><span>cheapest cost per 1,000 decisions</span></div>
         </div>
@@ -1008,15 +1008,15 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; table-lay
       <p class="eyebrow">Overview · 1</p>
       <h2>Fourteen weeks, forty-six models</h2>
       <div class="prose">
-        <p class="lede">TypeSafe listed Jev on 18 September. Within six weeks Cloudflare, OpenAI, Microsoft, Liquid and Perplexity followed. Google arrived 16th, on 11 November, and shipped its second model five weeks later.</p>
+        <p class="lede">TypeSafe listed Jev on 18 September. OpenAI followed on 7 October, Microsoft on 10 October and Google on 11 November, with Cloudflare, Liquid, Perplexity and more in between. TypeSafe, Microsoft and Google have each shipped a newer version since.</p>
         <p>Each row is a maker, placed on the day its first decision model was listed on OpenRouter. The bar runs to today while it is still listed. Listing dates are not always official launch dates: OpenAI, for example, announced general availability about two weeks after its listing.</p>
       </div>
       <div class="panel mt-l">
         <div class="panel-head"><span class="panel-title">When each maker arrived</span><span class="note" id="tl-count"></span></div>
-        <div class="tl" id="tl" role="img" aria-label="Timeline of 23 makers arriving between 18 September and 22 December 2026"></div>
-        <div class="tl-legend"><span><i style="background:var(--accent)"></i>Sep to Nov</span><span><i style="background:#DB2777"></i>December burst</span><span><i style="background:var(--surface);border:2px solid var(--line-strong)"></i>Since delisted</span></div>
+        <div class="tl" id="tl" role="img" aria-label="Timeline of 23 makers arriving between 18 September and 22 December 2026, with TypeSafe, OpenAI, Microsoft and Google highlighted equally"></div>
+        <div class="tl-legend"><span><i style="background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)"></i>The big four</span><span><i style="background:var(--accent)"></i>Sep to Nov</span><span><i style="background:#DB2777"></i>December burst</span><span><i style="background:var(--surface);border:2px solid var(--line-strong)"></i>Since delisted</span></div>
       </div>
-      <div class="callout mt-m"><b>December alone</b> brought Google's Gemini Decision 2, NVIDIA's Nemotron 3.5 Decision, LangChain, Levanto, Subquadratic and Celeris, plus the first specialist decision models: Perplexity Guardian for cybersecurity and Morph Prism for detecting AI-written text.</div>
+      <div class="callout mt-m"><b>December alone</b> brought new versions from TypeSafe (Jev 1.16) and Google (Gemini Decision 2), five new makers (NVIDIA, LangChain, Levanto, Subquadratic and Celeris), plus the first specialist decision models: Perplexity Guardian for cybersecurity and Morph Prism for detecting AI-written text.</div>
     </section>
 
     <!-- ===================== FAMILIES ===================== -->
@@ -1246,13 +1246,14 @@ const MAKERS = [
   ["2026-12-03", "Celeris", "", 1], ["2026-12-16", "NVIDIA", "Nemotron Decision", 1], ["2026-12-17", "LangChain", "Raven", 1],
   ["2026-12-17", "Levanto", "Sage", 1], ["2026-12-22", "Subquadratic", "SubQ Snap", 1],
 ];
+const BIG4 = ["TypeSafe", "OpenAI", "Microsoft", "Google"];
 (function timeline() {
   const d0 = Date.parse("2026-09-15"), d1 = Date.parse("2026-12-26");
   const x = d => ((Date.parse(d) - d0) / (d1 - d0) * 100).toFixed(2);
   let rank = 0;
   const rows = MAKERS.map(([d, name, model, n]) => {
     rank += 1;
-    const gone = n === 0, cls = [name === "Google" ? "g" : "", d >= "2026-12-01" ? "dec" : "", gone ? "gone" : ""].join(" ");
+    const gone = n === 0, cls = [BIG4.includes(name) ? "g" : "", d >= "2026-12-01" ? "dec" : "", gone ? "gone" : ""].join(" ");
     const day = new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     return `<div class="tl-row ${cls}" title="${esc(name)}: first listed ${day}${gone ? ", since delisted" : ""}"><span class="tl-name">${esc(name)}<small>${esc(model)}</small></span><span class="tl-track"><span class="tl-bar" style="left:${x(d)}%"></span><span class="tl-dot" style="left:${x(d)}%"></span></span><span class="tl-n">#${rank}</span></div>`;
   }).join("");
