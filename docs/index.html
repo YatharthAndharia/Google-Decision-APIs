@@ -1590,103 +1590,22 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
 
     <!-- ===================== MARKET ===================== -->
     <section class="sec" id="market">
-      <p class="eyebrow">The market · December 2026</p>
-      <h2>The decision model market, compared</h2>
+      <p class="eyebrow">The market · Episode 2</p>
+      <h2>Not just Google: the decision model market</h2>
       <div class="prose">
-        <p class="lede">Google is not alone. On OpenRouter's public catalogue, 40 decision models from 18 makers appeared between 18 September and 12 December 2026, and Google was the 16th maker to arrive. Meanwhile, most "train your own classifier" products from the big clouds have been retired or are closing.</p>
-        <p>Here is the whole field in five families, the same seven criteria for every option, and a picker to narrow it down. Prices are list prices on 12 December 2026, and every vendor claim is labelled as one.</p>
+        <p class="lede">Google is not alone. By 26 December 2026, OpenRouter listed 46 decision models from 22 makers, from OpenAI and Microsoft to NVIDIA, Cloudflare and Perplexity. Most were released in the 14 weeks since the first one, while most "train your own classifier" products were switched off.</p>
       </div>
-
-      <h3 class="sub-h">Five families, one job</h3>
-      <div class="fam-grid">
-        <div class="fam-card"><div class="top"><span class="num">1</span><span class="chip noul">probabilities, one pass</span></div><h4>Hosted decision APIs</h4><p>Ask yes / no, choice or score questions and get a probability for every option, without writing text.</p><span class="who">Google · OpenAI · Microsoft · TypeSafe Jev</span></div>
-        <div class="fam-card"><div class="top"><span class="num">2</span><span class="chip plain">host it yourself</span></div><h4>Open-weight decision models</h4><p>The same kind of model, with weights you can download. Usable through a hosted API too.</p><span class="who">Cloudflare Clef · Perplexity Decider · Liquid d1 · d3 · Strands Decider</span></div>
-        <div class="fam-card"><div class="top"><span class="num">3</span><span class="chip choice">flexible</span></div><h4>Prompted LLMs</h4><p>Ask a chat model to answer in a fixed format. Flexible and able to explain itself, but probabilities are missing or uncalibrated.</p><span class="who">Claude · GPT · any open LLM</span></div>
-        <div class="fam-card"><div class="top"><span class="num">4</span><span class="chip score">fixed categories</span></div><h4>Safety-only APIs</h4><p>Built-in harm or jailbreak categories with scores. Not for your own questions.</p><span class="who">OpenAI Moderation · Mistral Moderation · Azure Content Safety · Bedrock Guardrails</span></div>
-        <div class="fam-card retiring"><div class="top"><span class="num">5</span><span class="chip none">mostly retiring</span></div><h4>Train your own classifier</h4><p>Label data, train, host. Most managed versions are gone or closing; open encoders and AWS Comprehend remain.</p><span class="who">AWS Comprehend · ModernBERT · SetFit · GLiClass</span></div>
+      <div class="facts mt-l">
+        <div class="fact"><span class="big">46</span><span class="what">Decision models</span><span class="why">On OpenRouter, 26 Dec 2026.</span></div>
+        <div class="fact"><span class="big">22</span><span class="what">Makers</span><span class="why">Google was the 16th to arrive.</span></div>
+        <div class="fact"><span class="big">$0.002–0.12</span><span class="what">Per 1,000 decisions</span><span class="why">List prices, about 500 input tokens each.</span></div>
       </div>
-
-      <h3 class="sub-h">Seven criteria, side by side</h3>
-      <p class="muted" style="max-width:68ch">Cost assumes about 500 input tokens per decision (about 2,000 characters), plus 10 output tokens for the prompted LLM. Latency figures are what each vendor says, not our measurements. Scroll sideways on small screens.</p>
-      <div class="table-wrap mt-m">
-        <table class="mk-table">
-          <thead><tr><th>Option</th><th>Decides</th><th>Probabilities</th><th>Inputs</th><th>Setup</th><th>Latency (vendor claim)</th><th>Cost / 1,000</th><th>Licence · status</th></tr></thead>
-          <tbody>
-            <tr class="sep"><td colspan="8">Hosted decision APIs</td></tr>
-            <tr><th>Google gemini-decision-1</th><td>Yes / no, choice, score</td><td class="hi">Yes. Publishes a calibration score (self-reported)</td><td class="hi">Text, image, audio, video, PDF</td><td>Write questions</td><td>150–250 ms</td><td>$0.05</td><td>Closed · v1beta</td></tr>
-            <tr><th>OpenAI Decisions (gpt-6-luna)</th><td>Yes / no, choice, score</td><td>Yes. No calibration claim</td><td>Text, image, JSON, chat and tool history</td><td>Write questions</td><td>"~10× faster than Responses"</td><td>$0.05 · cached input $0.01/M</td><td>Closed · GA</td></tr>
-            <tr><th>Microsoft-Decision-1.1</th><td>Yes / no, choice, score</td><td>Yes. "Strongest on familiar tasks"</td><td>Text, image</td><td>Write questions</td><td>Not published</td><td>$0.021</td><td>Closed · GA (Foundry)</td></tr>
-            <tr><th>TypeSafe Jev 1.14</th><td>Yes / no, choice, score, image region</td><td>Yes. No metric published</td><td>Text, image (early)</td><td>Write questions</td><td>Not published</td><td>$0.021</td><td>Closed · listed on OpenRouter</td></tr>
-            <tr class="sep"><td colspan="8">Open-weight decision models</td></tr>
-            <tr><th>Cloudflare Clef / Clef-omni</th><td>Yes / no, choice, score</td><td>Yes. No metric published</td><td>Text, image · omni adds audio, video</td><td>Write questions</td><td>Clef-flash 38.8 ms (own test)</td><td>$0.019–0.12</td><td class="hi">Apache-2.0</td></tr>
-            <tr><th>Perplexity Decider</th><td>Yes / no, choice, score</td><td>Yes. No calibration claim</td><td>Text, image</td><td>Write questions</td><td>Not published</td><td class="hi">$0.005–0.01</td><td class="hi">Apache-2.0</td></tr>
-            <tr><th>Liquid d1</th><td>Choice, yes / no</td><td>Yes. "Calibrated", no metric</td><td>Text, image</td><td>Write questions</td><td>200–300 ms (announced)</td><td>$0.01–0.021</td><td>LFM 1.0: free commercially under $10M revenue</td></tr>
-            <tr class="sep"><td colspan="8">For comparison</td></tr>
-            <tr><th>Claude Haiku 5.5, prompted</th><td>Anything you can describe</td><td>No logprobs. Self-reported only</td><td>Text, image, PDF</td><td>Write a prompt</td><td>Not published</td><td>$0.055</td><td>Closed · GA</td></tr>
-            <tr><th>Bedrock Guardrails</th><td>Safety and policy only</td><td>Filter levels, not probabilities</td><td>Text, image</td><td>Configure policies</td><td>Not published</td><td>$0.30 per policy</td><td>Closed · GA</td></tr>
-            <tr><th>AWS Comprehend custom</th><td>Your labels</td><td>Confidence per class</td><td>Text</td><td>Label data and train</td><td>Not published</td><td>$10 (async)</td><td>Closed · GA</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note mt-m">Hosted prices from OpenRouter's catalogue and vendor pricing pages, 12 Dec 2026. The model count excludes aliases and duplicate free listings. Jev's access status differs between sources.</p>
-
-      <h3 class="sub-h">"How sure" is a promise. Who backs it?</h3>
-      <div class="claim-list">
-        <div class="claim-row"><b>Google</b><span>Publishes a top-1 calibration error of 0.025, ahead of Jev (0.049) and GPT-6 Luna (0.072) <i>in Google's own table</i>.</span></div>
-        <div class="claim-row"><b>OpenAI</b><span>Makes no calibration claim and tells you to set thresholds on your own labelled data.</span></div>
-        <div class="claim-row"><b>Microsoft</b><span>Says calibration is "strongest on familiar task types" and to validate on your data.</span></div>
-        <div class="claim-row"><b>Independent</b><span>An audit of one open model found it "confident, not calibrated": only 28% of its answers held when the option order changed. Another study found Jev statistically tied with a large open LLM read at its answer token on many tasks.</span></div>
-      </div>
-      <div class="callout mt-m"><b>Whatever you pick,</b> test it on a few hundred of your own labelled examples, and set your confidence thresholds from that test, not from the vendor's numbers.</div>
-
-      <h3 class="sub-h">Which one should I use?</h3>
-      <div class="panel mt-m">
-        <div class="panel-head"><span class="panel-title">Market picker</span><button class="btn btn-ghost btn-sm" id="mk-reset" type="button">Start again</button></div>
-        <div class="wiz">
-          <div class="wiz-q">
-            <div class="wiz-step">
-              <p><span class="n">1</span>What do you need decided?</p>
-              <div class="opts" id="mk-1">
-                <button class="opt" type="button" aria-pressed="false" data-m1="own"><b>My own questions</b><span>Yes / no, labels or scores that I define</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m1="safety"><b>Only safety</b><span>Is it harmful, toxic, or a jailbreak attempt?</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m1="why"><b>A decision with an explanation</b><span>I need the reason, not only the answer</span></button>
-              </div>
-            </div>
-            <div class="wiz-step" id="mk-2-wrap" hidden>
-              <p><span class="n">2</span>What matters most?</p>
-              <div class="opts" id="mk-2">
-                <button class="opt" type="button" aria-pressed="false" data-m2="media"><b>Audio, video or PDF inputs</b><span>Calls, clips, scanned documents</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m2="context"><b>One long context, many calls</b><span>The same document or chat, asked about again and again</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m2="self"><b>Hosting it myself</b><span>Data must not leave my servers</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m2="cheap"><b>The lowest price per decision</b><span>Millions of simple calls</span></button>
-                <button class="opt" type="button" aria-pressed="false" data-m2="comply"><b>Enterprise compliance</b><span>Data residency, zero retention, HIPAA</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="wiz-out" id="mk-out" aria-live="polite"></div>
-        </div>
-      </div>
-
-      <div class="two mt-l">
-        <div class="listbox con"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>Retired or closing</h4>
-          <ul>
-            <li><span><b>Vertex AI AutoML Text</b> shut down on 15 June 2025. Google points to Gemini instead.</span></li>
-            <li><span><b>Cohere Classify</b> ended in 2025, fine-tuning included.</span></li>
-            <li><span><b>OpenAI fine-tuning</b> is closed to new users; existing customers can start jobs until 15 December 2026.</span></li>
-            <li><span><b>Mistral Classifier Factory</b> is deprecated.</span></li>
-            <li><span><b>Perspective API</b> ends on 31 December 2026.</span></li>
-            <li><span><b>Azure custom text classification</b> retires on 31 March 2029.</span></li>
-          </ul>
-        </div>
-        <div class="listbox pro"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Licence traps</h4>
-          <ul>
-            <li><span><b>Liquid d1</b> uses the LFM 1.0 licence: free commercial use only below $10M annual revenue.</span></li>
-            <li><span><b>OpenJev-2</b> and <b>Jina rerankers</b> are non-commercial.</span></li>
-            <li><span><b>Llama Guard</b> and <b>Gemma</b>-based models carry their own terms.</span></li>
-            <li><span>Fully permissive (Apache-2.0): <b>Cloudflare Clef</b>, <b>Perplexity Decider</b>, <b>Strands Decider</b>, <b>d3</b>.</span></li>
-          </ul>
-        </div>
-      </div>
+      <a class="dev-entry mt-l" href="market/" style="max-width:640px">
+        <span class="dz-icon" aria-hidden="true">02</span>
+        <span class="t"><b>The decision model market, compared</b>Five families, seven criteria, model profiles, a cost calculator and a picker.</span>
+        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <div class="hero-cta"><a class="btn btn-primary" href="market/">Read the full comparison</a></div>
     </section>
 
     <!-- ===================== PLAYGROUND ===================== -->
@@ -2076,7 +1995,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
         <span class="avatar" aria-hidden="true">YA</span>
         <div class="t">
           <b>Made by Yatharth Andharia</b>
-          <span>Episode 2, <a href="#market">the decision model market compared</a>, is live. Next: a closer look at how these models are built. Connect on LinkedIn to catch it.</span>
+          <span>Episode 2, <a href="market/">the decision model market compared</a>, is live. Next: a closer look at how these models are built. Connect on LinkedIn to catch it.</span>
         </div>
         <a class="btn btn-li" href="https://www.linkedin.com/in/yatharth-andharia-b73506214/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Connect on LinkedIn</a>
       </aside>
@@ -2088,7 +2007,7 @@ stars = a[<span class="c-s">"score"</span>] + <span class="c-n">1</span>        
           <li>Every answer, probability, token count and response time in the examples comes from real <code>gemini-decision-1</code> runs in the playground, November 24–25, 2026. Response times measured in the playground include the network and the app.</li>
           <li>Architecture facts: Google's launch post and the <a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener">Decisions API documentation</a>. Steps marked Simplified in the developer zone are our explanation of how transformer models usually work, not Google's specification.</li>
           <li>The name "System 1 models": <a href="https://arxiv.org/pdf/2610.33775" target="_blank" rel="noopener">The Hitchhiker's Guide to System 1 Models: Fast Decision-Making Beyond LLMs</a> (arXiv).</li>
-          <li>Market section (December 2026): <a href="https://openrouter.ai/api/v1/models?output_modalities=decisions" target="_blank" rel="noopener">OpenRouter decision-model catalogue</a>, snapshot of 12 Dec 2026; vendor docs and pricing for <a href="https://developers.openai.com/docs/guides/decisions" target="_blank" rel="noopener">OpenAI Decisions</a>, <a href="https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision" target="_blank" rel="noopener">Microsoft-Decision</a>, <a href="https://blog.cloudflare.com/clef-decision-models/" target="_blank" rel="noopener">Cloudflare Clef</a>, <a href="https://www.perplexity.ai/hub/blog/perplexity-decider" target="_blank" rel="noopener">Perplexity Decider</a>, <a href="https://huggingface.co/LiquidAI/d1-3B" target="_blank" rel="noopener">Liquid d1</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude</a>, <a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">Bedrock</a> and <a href="https://aws.amazon.com/comprehend/pricing/" target="_blank" rel="noopener">Comprehend</a>; Google's calibration table via <a href="https://www.marktechpost.com/2026/11/11/google-gemini-decisions-api-gemini-decision-1/" target="_blank" rel="noopener">MarkTechPost</a>; calibration audit <a href="https://arxiv.org/abs/2612.00235" target="_blank" rel="noopener">arXiv 2612.00235</a>; Jev vs open LLM study <a href="https://arxiv.org/abs/2609.37647" target="_blank" rel="noopener">arXiv 2609.37647</a>. Vendor latency and calibration figures are their own claims.</li>
+          <li>Market figures: OpenRouter's decision-model catalogue on 26 Dec 2026. Full sources on the <a href="market/">market comparison page</a>.</li>
           <li>Use cases in the in-depth sections are illustrations of how each type can be applied. They are not measured results.</li>
           <li>Photos: burger dinner and "Clear Umbrella Rain Liverpool", both CC0 from Wikimedia Commons.</li>
           <li>Source code for the playground and this guide: <a href="https://github.com/YatharthAndharia/Google-Decision-APIs" target="_blank" rel="noopener">github.com/YatharthAndharia/Google-Decision-APIs</a>.</li>
@@ -2512,49 +2431,6 @@ $$("[data-w1]").forEach(b => b.addEventListener("click", () => {
   }
 }));
 $("#wiz-reset").addEventListener("click", wizReset);
-
-/* ============ market picker ============ */
-const MK = {
-  media: { title: "Google gemini-decision-1", chips: ["noul", "Hosted"], why: "The only decision model on OpenRouter that reads audio, video and PDF. For audio or video without PDFs, Cloudflare Clef-omni and HeyGen Decision are alternatives.", alt: "Also consider: Clef-omni (Apache-2.0 weights)" },
-  context: { title: "OpenAI Decisions (gpt-6-luna)", chips: ["noul", "Hosted"], why: "Cached input drops to $0.01 per million tokens, so asking about the same long document or chat again and again gets cheap. It also reads chat and tool history directly.", alt: "Gemini bills a shared input once per request, across up to 1,000 questions, but has no caching between requests." },
-  self: { title: "An Apache-2.0 open-weight model", chips: ["plain", "Self-hosted"], why: "Cloudflare Clef, Perplexity Decider, Strands Decider and d3 ship weights under Apache-2.0. Check the licence before you pick anything else: Liquid d1's LFM licence limits free commercial use to companies under $10M revenue.", alt: "d3 also reads images and video." },
-  cheap: { title: "Perplexity Decider Flash", chips: ["plain", "Hosted or self-hosted"], why: "About $0.005 per 1,000 decisions at list price, with Apache-2.0 weights if you outgrow the API. Liquid d1.2 ($0.01) and Jev or Microsoft-Decision ($0.021) are close behind.", alt: "At these prices, test accuracy first: a cheaper wrong answer is not cheaper." },
-  comply: { title: "OpenAI Decisions or Microsoft-Decision-1.1", chips: ["noul", "Hosted"], why: "OpenAI's is GA with US and EU data residency, zero data retention and HIPAA support. Microsoft-Decision-1.1 is GA in Foundry with EU and US data zones.", alt: "Gemini's API is still v1beta, with Google Cloud support announced as coming soon." },
-  safety: { title: "A safety-only API", chips: ["score", "Fixed categories"], why: "OpenAI Moderation is free, Mistral Moderation 2 is listed as free, and Azure Content Safety and Bedrock Guardrails fit those clouds. They score built-in harm categories; for your own policy, ask a decision model a Yes / No question.", alt: "Perspective API ends on 31 December 2026, so don't start on it." },
-  why: { title: "A prompted LLM", chips: ["choice", "Flexible"], why: "Decision models return what and how sure, never why. If you need the reason, ask a chat model for structured output. Claude has no logprobs, so any confidence it gives is self-reported.", alt: "A common pattern: a decision model for the fast first pass, an LLM only for the cases you want explained." },
-};
-function mkEmpty(t) { $("#mk-out").innerHTML = `<div class="wiz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg><span>${t}</span></div>`; }
-function mkShow(k) {
-  const r = MK[k];
-  $("#mk-out").innerHTML = `
-    <span class="input-label">Start with</span>
-    <div class="pick"><h3>${r.title}</h3><span class="chip ${r.chips[0]}">${r.chips[1]}</span></div>
-    <p class="why">${r.why}</p>
-    <p class="note">${r.alt}</p>
-    <div class="callout" style="font-size:14px"><b>Then:</b> test it on a few hundred of your own labelled examples before you trust its confidence.</div>`;
-}
-function mkReset() {
-  $$("[data-m1],[data-m2]").forEach(x => x.setAttribute("aria-pressed", "false"));
-  $("#mk-2-wrap").hidden = true;
-  mkEmpty("Pick an answer on the left to get a suggestion.");
-}
-$$("[data-m1]").forEach(b => b.addEventListener("click", () => {
-  $$("[data-m1]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  if (b.dataset.m1 === "own") {
-    $$("[data-m2]").forEach(x => x.setAttribute("aria-pressed", "false"));
-    $("#mk-2-wrap").hidden = false;
-    mkEmpty("One more question on the left.");
-  } else {
-    $("#mk-2-wrap").hidden = true;
-    mkShow(b.dataset.m1);
-  }
-}));
-$$("[data-m2]").forEach(b => b.addEventListener("click", () => {
-  $$("[data-m2]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  mkShow(b.dataset.m2);
-}));
-$("#mk-reset").addEventListener("click", mkReset);
-mkReset();
 
 /* ============ score lab ============ */
 const LEVELS = ["Very unhappy", "Unhappy", "Neutral", "Happy", "Very happy"];
