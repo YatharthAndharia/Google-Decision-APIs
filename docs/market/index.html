@@ -115,6 +115,24 @@ button { font: inherit; color: inherit; }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; z-index: 50; }
 .skip:focus { left: 12px; }
 
+/* ---------- model switch: data-v="1" / data-v="2" content shows only for the chosen model ---------- */
+:root[data-model="1"] [data-v="2"], :root:not([data-model="1"]) [data-v="1"] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.model-switch { display: grid; gap: 6px; margin-bottom: 14px; }
+.model-switch .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.model-switch .seg button { justify-content: center; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.model-switch .rail-label { margin: 0 0 0 10px; }
+.topbar .model-seg { flex: none; flex-wrap: nowrap; margin-right: 8px; }
+.topbar .model-seg button { padding: 5px 9px; font-size: 13px; }
+.cmp-table td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp-table .sub { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 640px) {
+  .cmp-table { min-width: 0; table-layout: fixed; }
+  .cmp-table th, .cmp-table td { padding-inline: 10px; overflow-wrap: anywhere; }
+  .cmp-table td.num, .cmp-table .sub { white-space: normal; }
+  .cmp-table .chip { font-size: 11px; padding: 2px 7px; }
+}
+
 /* ---------- shell ---------- */
 .shell {
   display: grid; grid-template-columns: 1fr; gap: 0;
@@ -780,6 +798,9 @@ section.sec.dev-zone {
 .tldr b { font-family: var(--font-display); }
 .tldr ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
 
+.new-note { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14.5px; color: var(--muted); max-width: 72ch; }
+.new-note b { color: var(--fg); }
+
 /* timeline */
 .tl { display: grid; gap: 2px; padding: 16px 18px 12px; }
 .tl-row, .tl-axis { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 40px; gap: 12px; align-items: center; }
@@ -977,6 +998,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; table-lay
             <li><b>"How sure" is the real product</b>, and vendors back it very differently. Test on your own data whatever you pick.</li>
           </ul>
         </div>
+        <p class="new-note"><span class="chip noul">New</span>The EP 01 guide and playground now run on <b>Gemini Decision 2</b>, with a switch back to Decision 1. <a href="../#whats-new">See how their answers differ</a> or <a href="https://gemini-decision-apis.streamlit.app/?model=gemini-decision-2" target="_blank" rel="noopener">try Decision 2 in the playground</a>.</p>
         <div class="hero-cta"><a class="btn btn-primary" href="#picker">Find your pick</a><a class="btn btn-ghost" href="#cost">Estimate your cost</a><a class="btn btn-ghost" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>New to decision models? Start with EP 01</a></div>
       </div>
     </section>
@@ -1075,6 +1097,7 @@ table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; table-lay
         <div class="claim-row"><b>OpenAI</b><span>Makes no calibration claim, and tells you to set thresholds on your own labelled data.</span><span class="ctag none">No claim</span></div>
         <div class="claim-row"><b>Independent</b><span>An audit of one open decision model found it "confident, not calibrated": only 28% of its answers held when the option order changed. A separate study found Jev statistically tied with a large open LLM read at its answer token on many tasks.</span><span class="ctag ind">Audited</span></div>
       </div>
+      <div class="callout mt-m"><b>See it happen:</b> the EP 01 guide now shows <a href="../#whats-new">Decision 1 and Decision 2 side by side on the same real examples</a>, including a rubric answer where Decision 2 reports more confidence than its top pick's probability. You can run both yourself in the <a href="https://gemini-decision-apis.streamlit.app/?model=gemini-decision-2" target="_blank" rel="noopener">playground</a>.</div>
       <div class="callout mt-m"><b>Whatever you pick,</b> run it on a few hundred of your own labelled examples. Set your thresholds from that test, not from the vendor's numbers, and re-test when the model version changes.</div>
     </section>
 
@@ -1245,7 +1268,7 @@ const MODELS = [
   { id: "jev", decides: "Yes / no, choice, score, image region", prob: "Yes. No metric published", setup: "Write questions", lat: "Not published", name: "Jev 1.16", maker: "TypeSafe", fam: "api", in: ["text", "image"], ppm: 0.021, lic: "Closed", status: "Listed on OpenRouter",
     claim: "The first decision model on OpenRouter (18 Sep). Answers many questions in parallel: probabilities, choices, scores or bounding boxes.", caveat: "No calibration metric published. Sources describe its access differently.", src: "https://openrouter.ai/typesafe/jev-1.16" },
   { id: "gemini", decides: "Yes / no, choice, score", prob: "Yes. Publishes calibration (self-reported)", setup: "Write questions", lat: "120–170 ms", name: "Gemini Decision 2", maker: "Google", fam: "api", in: ["text", "image", "audio", "video", "pdf"], ppm: 0.10, lic: "Closed", status: "AI Studio; public preview on Google Cloud",
-    claim: "120–170 ms end to end; ties for first on the Artificial Analysis Decision Index (79); 30B+ decisions served.", caveat: "Calibration changed from Decision 1: re-test thresholds when you upgrade.", src: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" },
+    claim: "120–170 ms end to end; ties for first on the Artificial Analysis Decision Index (79); 30B+ decisions served.", caveat: "Calibration changed from Decision 1: re-test thresholds when you upgrade. The EP 01 guide compares both on the same examples.", src: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" },
   { id: "microsoft", decides: "Yes / no, choice, score", prob: "Yes. \"Strongest on familiar tasks\"", setup: "Write questions", lat: "Not published", name: "Microsoft-Decision-1.1", maker: "Microsoft · Foundry", fam: "api", in: ["text", "image"], ppm: 0.042, lic: "Closed", status: "GA",
     claim: "EU and US data zones in Foundry.", caveat: "Calibration is \"strongest on familiar task types\"; validate on your data.", src: "https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision" },
   { id: "openai", decides: "Yes / no, choice, score", prob: "Yes. No calibration claim", setup: "Write questions", lat: "\"~10× faster than Responses\"", costNote: "cached input $0.005", name: "OpenAI Decisions", maker: "OpenAI · gpt-6-luna", fam: "api", in: ["text", "image"], ppm: 0.10, lic: "Closed", status: "GA",
